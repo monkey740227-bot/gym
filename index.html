@@ -1,0 +1,284 @@
+TEST<b>x</b>
+line2<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>戰術體能</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--bg:#15170f;--pn:#22261b;--pn2:#2c3123;--od:#4b5320;--kh:#cdbd8b;--tx:#ece6d2;--mu:#9a967f;--am:#e8a33c;--ok:#8fbf4f;--rd:#d0573f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans TC',system-ui,sans-serif;padding:0 0 90px;
+background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px)}
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px}
+.mono{font-family:'Black Ops One','Noto Sans TC',sans-serif;letter-spacing:.5px}
+.top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.patch{flex:none;width:52px;height:52px;border-radius:50%;background:var(--od);border:2px dashed var(--kh);outline:3px solid var(--od);display:grid;place-items:center;font-size:22px;color:var(--kh)}
+.top h1{margin:0;font-size:18px;font-weight:900;color:var(--kh)}
+.top small{color:var(--mu);font-size:12px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tab{flex:1;padding:9px 0;text-align:center;border:1.5px solid var(--od);border-radius:8px;color:var(--mu);font-weight:700;font-size:14px;background:transparent}
+.tab.on{background:var(--od);color:var(--kh);border-color:var(--kh)}
+.card{background:var(--pn);border:1.5px dashed #4a4f3a;border-radius:12px;padding:14px;margin-bottom:12px;position:relative}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--kh);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.card h3:before{content:'';width:4px;height:14px;background:var(--am);border-radius:2px}
+.big{font-size:26px;font-weight:900}
+.row{display:flex;gap:8px}
+.stat{flex:1;background:var(--pn2);border-radius:10px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mu)}
+.bar{height:6px;background:#3a3f2e;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--am)}
+.week{display:flex;justify-content:space-between;margin-top:4px}
+.day{text-align:center;font-size:11px;color:var(--mu);width:13%}
+.dot{width:34px;height:34px;margin:4px auto 0;border-radius:50%;border:1.5px solid #4a4f3a;display:grid;place-items:center;font-weight:700;color:var(--tx);font-size:13px}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#15170f}
+.dot.today{border:2px solid var(--am)}
+.seg{display:flex;background:var(--pn2);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mu);padding:8px;border-radius:8px;font:700 14px 'Noto Sans TC';}
+.seg button.on{background:var(--kh);color:#15170f}
+.next .lbl{color:var(--am);font-size:12px;font-weight:700}
+.next .ttl{font-size:28px;font-weight:900;margin:4px 0}
+.next ul{margin:8px 0 12px;padding-left:18px;color:var(--mu);font-size:13px;line-height:1.7}
+.next .wm{position:absolute;right:10px;top:-6px;font-size:96px;color:rgba(205,189,139,.08)}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font:900 16px 'Noto Sans TC';background:var(--am);color:#15170f}
+.btn.ghost{background:transparent;border:1.5px solid var(--kh);color:var(--kh)}
+.btn:disabled{opacity:.5}
+.ex .hd{display:flex;gap:10px;align-items:flex-start}
+.ex .no{flex:none;width:30px;height:30px;border-radius:6px;background:var(--od);color:var(--kh);display:grid;place-items:center;font-weight:900}
+.ex .nm{font-size:17px;font-weight:900}.ex .en{font-size:11px;color:var(--mu)}
+.ex .pr{color:var(--am);font-size:13px;font-weight:700;margin-top:2px}
+.ex .tip{font-size:13px;color:#c9c4ae;line-height:1.6;margin:8px 0 4px}
+.ex .alt{font-size:12px;color:var(--mu)}
+.ex a{color:var(--kh);font-size:12px}
+.set{display:flex;align-items:center;gap:6px;margin-top:8px}
+.set .sn{width:42px;font-size:12px;color:var(--mu)}
+.set input{width:0;flex:1;min-width:0;background:var(--pn2);border:1px solid #4a4f3a;color:var(--tx);border-radius:8px;padding:9px 6px;font:700 16px 'Noto Sans TC';text-align:center}
+.set em{font-style:normal;font-size:12px;color:var(--mu)}
+.chk{flex:none;width:44px;height:40px;border-radius:8px;border:1.5px solid var(--od);background:transparent;color:var(--mu);font-size:18px}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#15170f}
+.sug{font-size:12px;color:var(--ok);margin-top:6px}
+.timer{position:fixed;left:0;right:0;bottom:0;background:#0e100a;border-top:2px dashed var(--am);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;z-index:9}
+.timer.on{display:flex}.timer .t{font-size:34px;color:var(--am)}.timer .x{flex:1;font-size:13px;color:var(--mu)}
+.timer button{background:var(--pn2);color:var(--tx);border:0;border-radius:8px;padding:10px 12px;font:700 13px 'Noto Sans TC'}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.foot .btn{max-width:492px;margin:0 auto}
+.hist{font-size:13px;color:#c9c4ae;line-height:1.7}
+.muted{color:var(--mu);font-size:12px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--kh);color:#15170f;padding:10px 16px;border-radius:10px;font-weight:700;z-index:20;display:none}
+.center{text-align:center;padding:60px 20px;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center">載入中…</div></div>
+<div class="timer" id="timer"><div class="t mono" id="tt">00</div><div class="x" id="tx">組間休息</div><button onclick="addRest(30)">+30秒</button><button onclick="stopRest()">跳過</button></div>
+<div class="toast" id="toast"></div>
+<script>
+// ====== 設定（部署時填入）======
+var LIFF_ID = '__LIFF_ID__';
+var API = 'https://script.google.com/macros/s/AKfycbwRacWUJZ2htkYhAhdsJ87IS1D09cgpgGWtKd2A1a8uuVM115zx496tgaWDjWQLMERO/exec';
+
+// ====== 課表 ======
+// t: w=器材重量 kb=壺鈴 bw=徒手次數 sec=秒數；lo/hi=次數範圍；start=起始重量；inc=加重幅度
+function E(k,n,en,sets,lo,hi,rest,t,start,inc,tip,alt,q){return{k:k,n:n,en:en,sets:sets,lo:lo,hi:hi,rest:rest,t:t,start:start,inc:inc,tip:tip,alt:alt,q:q};}
+var X = {
+ bsq:['槓鈴背蹲','Barbell Back Squat','槓放在上背（斜方肌），腳與肩同寬、腳尖微外八。吸氣收緊核心，臀部往後坐，蹲到大腿約與地面平行，膝蓋跟腳尖同方向。局裡請設好深蹲架安全槓。','啞鈴高腳杯深蹲','槓鈴深蹲 教學'],
+ bp:['槓鈴臥推','Bench Press','肩胛骨往後下收、雙腳踩穩地。槓慢慢降到胸口（約乳頭線），手肘約 45 度，推起時不聳肩、屁股不離椅。一定要設安全槓或找人保護。','啞鈴臥推','槓鈴臥推 教學'],
+ crow:['滑輪坐姿划船','Seated Cable Row','挺胸坐直，先把肩胛骨往後夾，再把手肘拉到肋骨旁。身體不前後晃，回去時慢慢放。','啞鈴單手划船','坐姿划船 教學'],
+ plank:['平板撐','Plank','手肘在肩膀正下方，頭到腳跟一直線。收腹、夾臀，不塌腰也不翹屁股，正常呼吸。','跪姿平板撐','平板支撐 正確姿勢'],
+ rdl:['槓鈴羅馬尼亞硬舉','Romanian Deadlift','膝蓋微彎固定，臀部往後推，槓貼著大腿往下滑，大腿後側有拉伸感（約膝蓋下方）就站起。背全程打直。','啞鈴羅馬尼亞硬舉','羅馬尼亞硬舉 教學'],
+ ohp:['槓鈴站姿肩推','Overhead Press','夾緊核心和臀部，槓從鎖骨推到頭頂正上方，推的時候頭稍往後讓槓直直上去，不要後仰拱腰。','坐姿啞鈴肩推','槓鈴肩推 教學'],
+ lpd:['滑輪下拉','Lat Pulldown','握距略寬於肩，挺胸，把槓拉到上胸，想像手肘往下往後插進口袋。回去時慢慢放。','彈力帶輔助引體向上','滑輪下拉 教學'],
+ lunge:['啞鈴反向弓箭步','Reverse Lunge','雙手各拿啞鈴，一腳往後跨一大步，後膝降到快碰地，前腳腳跟出力站回。次數為每腳。','徒手弓箭步','反向弓箭步 教學'],
+ gsq:['高腳杯深蹲','Goblet Squat','雙手捧住啞鈴／壺鈴在胸前，手肘在膝蓋內側。下蹲 3 秒、起身 1 秒，蹲到大腿平行。','徒手深蹲（扶椅子）','高腳杯深蹲 教學'],
+ dbp:['啞鈴臥推','Dumbbell Bench Press','躺在臥推椅，肩胛骨夾緊，啞鈴降到胸口兩側，手肘約 45 度，推起時兩顆啞鈴往中間靠。','跪姿伏地挺身','啞鈴臥推 教學'],
+ dbrdl:['啞鈴羅馬尼亞硬舉','DB Romanian Deadlift','雙手各拿啞鈴，膝蓋微彎固定，臀部往後推、啞鈴貼腿往下，大腿後側有拉伸感就站起，背打直。','徒手早安體前屈','啞鈴羅馬尼亞硬舉 教學'],
+ dbsp:['坐姿啞鈴肩推','Seated DB Press','背靠椅背坐直，啞鈴從耳朵高度往上推到手臂快打直，下放時慢慢回到耳朵高度。','站姿彈力帶肩推','啞鈴肩推 教學'],
+ bridge:['臀橋','Glute Bridge','躺平屈膝，腳跟出力把臀部推高，到膝、髖、肩一直線，頂端夾臀停 1 秒。進階可放壺鈴在腹部。','單腳臀橋','臀橋 教學'],
+ kgsq:['壺鈴高腳杯深蹲','KB Goblet Squat','雙手捧壺鈴在胸前，下蹲 3 秒慢慢降、起身 1 秒。壺鈴太輕就用慢速度增加難度。','徒手深蹲','壺鈴高腳杯深蹲'],
+ pu:['伏地挺身','Push-up','手略寬於肩，頭到腳一直線，胸口降到離地約一個拳頭再推起。做不到 8 下就改跪姿。','跪姿伏地挺身','伏地挺身 正確姿勢'],
+ kpu:['跪姿伏地挺身','Knee Push-up','膝蓋著地，膝到頭一直線，胸口慢慢降到快碰地再推起。輕鬆做到 15 下就改一般伏地挺身。','手撐桌子伏地挺身','跪姿伏地挺身 教學'],
+ krow:['壺鈴單手划船','KB One-arm Row','同側手和膝撐在椅子上，背打平，把壺鈴拉到腰側，停一下再慢慢放。次數為每邊。','彈力帶划船','壺鈴單手划船'],
+ swing:['壺鈴擺盪','KB Swing','髖關節往後推（像關車門），再用臀部往前爆發把壺鈴盪到胸口高度。手只是掛著，不是用手舉。','壺鈴硬舉','壺鈴擺盪 教學'],
+ bss:['保加利亞分腿蹲','Bulgarian Split Squat','後腳背放在椅子上，前腳往前一大步，身體垂直往下蹲。可手持壺鈴。次數為每腳。','原地弓箭步','保加利亞分腿蹲 教學'],
+ pike:['派克伏地挺身','Pike Push-up','屁股抬高成倒 V，頭往雙手中間的地板降，練肩膀。','手撐椅子的派克推','派克伏地挺身'],
+ bug:['死蟲','Dead Bug','躺平、腰貼地，手舉向天花板、膝蓋 90 度。對側手腳慢慢伸直再收回，腰不能離地。次數為每邊。','只動腳的死蟲','死蟲 核心訓練'],
+ krdl:['壺鈴羅馬尼亞硬舉','KB Romanian Deadlift','雙手握壺鈴，膝蓋微彎，臀部往後推、壺鈴貼腿往下，大腿後側有拉伸感就站起。','徒手早安體前屈','壺鈴硬舉 教學'],
+ kpress:['壺鈴單手肩推','KB One-arm Press','壺鈴從肩膀推到頭頂，手臂伸直，核心夾緊不後仰。次數為每邊。','坐姿肩推','壺鈴肩推 教學'],
+ kplank:['跪姿平板撐','Knee Plank','手肘在肩膀正下方，膝蓋著地，膝到頭一直線，收腹不塌腰。','靠牆平板撐','跪姿平板撐']
+};
+function S(k,sets,lo,hi,rest,t,start,inc){var x=X[k];return E(k,x[0],x[1],sets,lo,hi,rest,t,start,inc,x[2],x[3],x[4]);}
+var PLAN = {
+ owner:{
+  gym:{A:{t:'全身 A・力量',d:'下肢深蹲＋胸推＋背拉',ex:[S('bsq',3,6,8,120,'w',20,2.5),S('bp',3,6,8,120,'w',20,2.5),S('crow',3,10,12,90,'w',25,2.5),S('plank',3,30,45,60,'sec',0,0)]},
+       B:{t:'全身 B・力量',d:'後側鏈＋肩推＋背拉',ex:[S('rdl',3,8,10,120,'w',30,5),S('ohp',3,6,8,120,'w',20,2.5),S('lpd',3,10,12,90,'w',30,2.5),S('lunge',2,8,10,60,'w',6,2)]}},
+  home:{A:{t:'在家 A・壺鈴',d:'慢速深蹲＋伏地挺身＋划船',ex:[S('kgsq',3,12,15,60,'kb',6,0),S('pu',3,8,15,60,'bw',0,0),S('krow',3,12,15,60,'kb',6,0),S('plank',3,40,60,45,'sec',0,0)]},
+        B:{t:'在家 B・壺鈴',d:'擺盪＋分腿蹲＋肩部＋核心',ex:[S('swing',3,15,20,60,'kb',6,0),S('bss',3,8,12,60,'kb',4,0),S('pike',3,6,10,60,'bw',0,0),S('bug',3,8,12,45,'bw',0,0)]}}},
+ family:{
+  gym:{A:{t:'全身 A・入門',d:'深蹲＋推＋拉，先學動作',ex:[S('gsq',3,10,12,90,'w',6,2),S('dbp',3,10,12,90,'w',4,1),S('crow',3,10,12,75,'w',15,2.5),S('kplank',3,20,30,45,'sec',0,0)]},
+       B:{t:'全身 B・入門',d:'臀腿後側＋下拉＋肩',ex:[S('dbrdl',3,10,12,90,'w',6,2),S('lpd',3,10,12,75,'w',15,2.5),S('dbsp',2,10,12,75,'w',3,1),S('bridge',3,12,15,45,'bw',0,0)]}},
+  home:{A:{t:'在家 A・入門',d:'深蹲＋跪姿推＋划船',ex:[S('kgsq',3,10,12,75,'kb',6,0),S('kpu',3,8,12,60,'bw',0,0),S('krow',3,10,12,60,'kb',4,0),S('kplank',3,20,30,45,'sec',0,0)]},
+        B:{t:'在家 B・入門',d:'臀腿＋肩＋核心',ex:[S('krdl',3,10,12,75,'kb',6,0),S('bridge',3,12,15,45,'bw',0,0),S('kpress',2,8,10,60,'kb',4,0),S('bug',3,6,8,45,'bw',0,0)]}}}
+};
+var NAME={owner:'彥鋒',family:'老婆'}, HEIGHT={owner:172,family:170};
+
+// ====== 狀態 ======
+var st={me:null,view:null,data:null,place:'gym',w:null,token:null,demo:/demo=1/.test(location.search)};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(m,ms){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},ms||2200);}
+function ls(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null;}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+
+function api(body){
+  if(st.demo) return Promise.resolve(demoApi(body));
+  body.gym=1; body.idToken=st.token;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+   .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error);return j;});
+}
+
+function boot(){
+  if(st.demo){st.token='demo';return load();}
+  liff.init({liffId:LIFF_ID}).then(function(){
+    if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return;}
+    st.token=liff.getIDToken();load();
+  }).catch(function(e){$('app').innerHTML='<div class="center">LINE 初始化失敗：'+esc(e.message)+'</div>';});
+}
+function load(){
+  return api({act:'state'}).then(function(d){
+    st.data=d; st.me=d.me; if(!st.view)st.view=d.me;
+    var sp=ls('gym_place_'+st.me); if(sp)st.place=sp;
+    var w=ls('gym_wip_'+st.me); if(w&&w.date===d.today)st.w=w;
+    render();
+  }).catch(function(e){$('app').innerHTML='<div class="center">讀取失敗：'+esc(e.message)+'<br><br><button class="btn ghost" onclick="load()">重試</button></div>';});
+}
+
+// ====== 首頁 ======
+function nextPlan(p){var last=p.lastPlan;return last==='A'?'B':'A';}
+function render(){ if(st.w&&st.view===st.me) return renderWorkout(); renderHome(); }
+function renderHome(){
+  var d=st.data, r=st.view, p=d[r], mine=r===st.me;
+  var np=nextPlan(p), pl=PLAN[r][st.place][np];
+  var kcalPct=Math.min(100,Math.round(p.kcal/p.kcalTarget*100)), proPct=Math.min(100,Math.round(p.protein/p.proteinTarget*100));
+  var labels=['一','二','三','四','五','六','日'];
+  var week=p.week.map(function(x,i){var cls='dot'+(x.done?' done':'')+(x.date===d.today?' today':'');return '<div class="day">'+labels[i]+'<div class="'+cls+'">'+(x.done?'✓':+x.date.slice(8))+'</div></div>';}).join('');
+  var h='<div class="top"><div class="patch">★</div><div><h1>技術教官・戰術體能</h1><small>'+esc(d.today)+'　'+NAME[st.me]+' 已登入</small></div></div>'+
+  '<div class="tabs">'+['owner','family'].map(function(k){return '<button class="tab'+(r===k?' on':'')+'" onclick="setView(\''+k+'\')">'+NAME[k]+(k===st.me?'（我）':'')+'</button>';}).join('')+'</div>'+
+  '<div class="card"><h3>身體數據</h3><div class="row">'+
+   '<div class="stat"><b class="mono">'+HEIGHT[r]+'</b><span>身高 cm</span></div>'+
+   '<div class="stat"><b class="mono">'+(p.weight||'—')+'</b><span>體重 kg</span></div>'+
+   '<div class="stat"><b class="mono">'+(p.fat?p.fat+'%':'—')+'</b><span>體脂</span></div>'+
+   '<div class="stat"><b class="mono">'+p.goal+'</b><span>目標 kg</span></div></div>'+
+   '<div class="row" style="margin-top:8px"><div class="stat" style="text-align:left"><span>今日熱量</span><b class="mono">'+p.kcal+' <small style="font-size:12px;color:var(--mu)">/ '+p.kcalTarget+' 大卡</small></b><div class="bar"><i style="width:'+kcalPct+'%"></i></div></div>'+
+   '<div class="stat" style="text-align:left"><span>今日蛋白質</span><b class="mono">'+p.protein+' <small style="font-size:12px;color:var(--mu)">/ '+p.proteinTarget+' g</small></b><div class="bar"><i style="width:'+proPct+'%;background:var(--ok)"></i></div></div></div>'+
+   '<div class="muted" style="margin-top:8px">熱量、蛋白質接小李子「吃什麼」的紀錄</div></div>'+
+  '<div class="card"><h3>本週訓練　<span class="mono" style="color:var(--tx)">'+p.week.filter(function(x){return x.done;}).length+'</span> 次</h3><div class="week">'+week+'</div></div>';
+  if(mine){
+    h+='<div class="seg"><button class="'+(st.place==='gym'?'on':'')+'" onclick="setPlace(\'gym\')">🏢 局裡版</button><button class="'+(st.place==='home'?'on':'')+'" onclick="setPlace(\'home\')">🏠 在家版</button></div>'+
+    '<div class="card next"><div class="wm mono">'+np+'</div><div class="lbl">▶ 下一堂・'+np+' 日</div><div class="ttl">'+esc(pl.t)+'</div><div class="muted">'+esc(pl.d)+'・約 30 分鐘・'+pl.ex.length+' 個動作</div><ul>'+
+    pl.ex.map(function(e){return '<li>'+esc(e.n)+'　'+e.sets+'×'+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+(e.t==='sec'?' 秒':'')+'</li>';}).join('')+'</ul>'+
+    '<button class="btn" onclick="startWorkout(\''+np+'\')">開始訓練</button>'+
+    '<button class="btn ghost" style="margin-top:8px" onclick="startWorkout(\''+(np==='A'?'B':'A')+'\')">改練 '+(np==='A'?'B':'A')+' 日</button></div>';
+  }
+  h+='<div class="card"><h3>最近訓練</h3>'+(p.recent.length?p.recent.map(function(s){return '<div class="hist"><b>'+esc(s.date.slice(5))+'</b>　'+(s.place==='home'?'🏠':'🏢')+' '+esc(s.plan)+' 日・'+esc(s.summary)+'</div>';}).join(''):'<div class="muted">還沒有紀錄</div>')+'</div>';
+  if(st.demo)h+='<div class="muted" style="text-align:center">（示範模式：資料不會存）</div>';
+  $('app').innerHTML=h; window.scrollTo(0,0);
+}
+function setView(r){st.view=r;render();}
+function setPlace(p){st.place=p;ls('gym_place_'+st.me,p);render();}
+
+// ====== 重量建議 ======
+function suggest(r,e){
+  var last=st.data[r].last[e.k];
+  if(e.t==='bw'||e.t==='sec'){
+    if(!last)return{w:'',reps:e.lo,why:'第一次：目標 '+e.lo+(e.t==='sec'?' 秒':' 下')};
+    var allTop=last.sets.every(function(s){return +s.reps>=e.hi;});
+    var best=Math.max.apply(null,last.sets.map(function(s){return +s.reps||0;}));
+    return{w:'',reps:allTop?e.hi:Math.min(e.hi,best+1),why:allTop?'上次每組都到 '+e.hi+'，這次維持並放慢速度，或換進階動作':'上次最多 '+best+'，這次試著多 1'};
+  }
+  if(!last)return{w:e.start,reps:e.lo,why:'第一次：從 '+e.start+' kg 開始，先找回動作'};
+  var w=+last.w, top=last.sets.every(function(s){return +s.reps>=e.hi;});
+  if(top&&e.inc)return{w:Math.round((w+e.inc)*10)/10,reps:e.lo,why:'上次 '+w+' kg 每組都做到 '+e.hi+' 下 → 加 '+e.inc+' kg'};
+  if(top&&!e.inc)return{w:w,reps:e.hi,why:'壺鈴不能加重：維持 '+w+' kg，下放再慢一點（3–4 秒）'};
+  return{w:w,reps:e.lo,why:'上次 '+w+' kg 還沒全部做到 '+e.hi+' 下 → 維持重量，多做 1 下'};
+}
+
+// ====== 訓練中 ======
+function startWorkout(plan){
+  var r=st.me, pl=PLAN[r][st.place][plan];
+  st.w={date:st.data.today,plan:plan,place:st.place,start:Date.now(),sid:r+'-'+Date.now(),
+    ex:pl.ex.map(function(e){var s=suggest(r,e);var sets=[];for(var i=0;i<e.sets;i++)sets.push({w:s.w,reps:s.reps,done:false});return{k:e.k,sets:sets,why:s.why};})};
+  saveW();render();
+}
+function saveW(){ls('gym_wip_'+st.me,st.w);}
+function exDef(k){var pl=PLAN[st.me][st.w.place][st.w.plan];for(var i=0;i<pl.ex.length;i++)if(pl.ex[i].k===k)return pl.ex[i];}
+function renderWorkout(){
+  var w=st.w, pl=PLAN[st.me][w.place][w.plan], done=0,total=0;
+  var h='<div class="top"><div class="patch mono">'+w.plan+'</div><div><h1>'+esc(pl.t)+'</h1><small>'+(w.place==='home'?'🏠 在家版':'🏢 局裡版')+'・每組做完按 ✓ 會自動計時休息</small></div></div>';
+  w.ex.forEach(function(x,i){
+    var e=exDef(x.k), unit=e.t==='sec'?'秒':(e.t==='bw'?'下':'下');
+    h+='<div class="card ex"><div class="hd"><div class="no mono">'+(i+1)+'</div><div style="flex:1"><div class="nm">'+esc(e.n)+'</div><div class="en">'+esc(e.en)+'</div><div class="pr">'+e.sets+' 組 × '+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+' '+unit+'・休息 '+(e.rest>=60?(e.rest/60)+' 分':e.rest+' 秒')+'</div></div></div>'+
+    '<div class="tip">'+esc(e.tip)+'</div><div class="alt">替代：'+esc(e.alt)+'　<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" onclick="openExt(this.href);return false;">▶ 示範影片</a></div>'+
+    '<div class="sug">💡 '+esc(x.why)+'</div>';
+    x.sets.forEach(function(s,j){total++;if(s.done)done++;
+      h+='<div class="set"><span class="sn">第'+(j+1)+'組</span>'+
+      (e.t==='w'||e.t==='kb'?'<input type="number" inputmode="decimal" value="'+esc(s.w)+'" onchange="setV('+i+','+j+',\'w\',this.value)"><em>kg</em>':'')+
+      '<input type="number" inputmode="numeric" value="'+esc(s.reps)+'" onchange="setV('+i+','+j+',\'reps\',this.value)"><em>'+unit+'</em>'+
+      '<button class="chk'+(s.done?' on':'')+'" onclick="tick('+i+','+j+')">✓</button></div>';});
+    h+='</div>';
+  });
+  h+='<button class="btn ghost" onclick="quitW()">放棄這堂（不記錄）</button>';
+  h+='<div class="foot"><button class="btn" id="fin" onclick="finish()">完成訓練（'+done+'/'+total+' 組）</button></div>';
+  $('app').innerHTML=h;
+}
+function setV(i,j,f,v){st.w.ex[i].sets[j][f]=v;saveW();}
+function tick(i,j){
+  var s=st.w.ex[i].sets[j]; s.done=!s.done; saveW();
+  var y=window.scrollY; renderWorkout(); window.scrollTo(0,y);
+  if(s.done){var e=exDef(st.w.ex[i].k);startRest(e.rest,e.n+'・第'+(j+1)+'組完成');}
+}
+function quitW(){if(!confirm('確定放棄這堂？做過的組數不會記錄。'))return;st.w=null;ls('gym_wip_'+st.me,null);stopRest();render();}
+function openExt(u){try{if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank');}
+
+// ====== 休息計時 ======
+var rt={end:0,h:null};
+function startRest(sec,label){rt.end=Date.now()+sec*1000;$('tx').textContent=label+'，休息中';$('timer').classList.add('on');clearInterval(rt.h);rt.h=setInterval(tickRest,250);tickRest();}
+function addRest(s){rt.end+=s*1000;tickRest();}
+function stopRest(){clearInterval(rt.h);$('timer').classList.remove('on');}
+function tickRest(){var left=Math.max(0,Math.round((rt.end-Date.now())/1000));$('tt').textContent=Math.floor(left/60)+':'+('0'+left%60).slice(-2);
+  if(left<=0){stopRest();try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}beep();toast('⏱ 休息結束，下一組！');}}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(a.currentTime+.4);}catch(e){}}
+
+// ====== 完成 ======
+function finish(){
+  var w=st.w, sets=[];
+  w.ex.forEach(function(x){var e=exDef(x.k);x.sets.forEach(function(s,j){if(s.done)sets.push({k:x.k,n:e.n,set:j+1,w:(e.t==='w'||e.t==='kb')?(+s.w||0):'',reps:+s.reps||0,t:e.t});});});
+  if(!sets.length){toast('還沒有勾任何一組');return;}
+  var b=$('fin');b.disabled=true;b.textContent='儲存中…';
+  var min=Math.max(1,Math.round((Date.now()-w.start)/60000));
+  var pl=PLAN[st.me][w.place][w.plan];
+  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:w.plan,title:pl.t,minutes:min,sets:sets}).then(function(res){
+    st.w=null;ls('gym_wip_'+st.me,null);stopRest();
+    return shareToGroup(res).then(function(sent){
+      if(!sent)return api({act:'notify',sid:res.sid}).catch(function(){});
+    }).then(function(){toast('💪 已完成打卡並回報到群組',3000);return load();});
+  }).catch(function(e){b.disabled=false;b.textContent='完成訓練（重試）';toast('儲存失敗：'+e.message,4000);});
+}
+function shareToGroup(res){
+  if(st.demo||!window.liff)return Promise.resolve(false);
+  try{var c=liff.getContext();if(!c||(c.type!=='group'&&c.type!=='room'&&c.type!=='utou'))return Promise.resolve(false);}catch(e){return Promise.resolve(false);}
+  return liff.sendMessages([res.flex]).then(function(){return true;}).catch(function(){return false;});
+}
+
+// ====== 示範資料（?demo=1）======
+function demoApi(b){
+  if(b.act!=='state')return{ok:1,sid:b.sid||'x',flex:{type:'text',text:'demo'}};
+  var t=new Date(),ymd=function(d){return d.toISOString().slice(0,10);},mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+  var week=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);week.push({date:ymd(d),done:i===0});}
+  var p=function(w,f,g,k,pt){return{weight:w,fat:f,goal:g,kcal:860,kcalTarget:k,protein:52,proteinTarget:pt,week:week,lastPlan:'A',last:{rdl:{w:30,sets:[{reps:10},{reps:10},{reps:10}]}},recent:[{date:ymd(mon),place:'gym',plan:'A',summary:'深蹲 20kg×8、臥推 20kg×8…'}]};};
+  return{me:'owner',today:ymd(t),owner:p(74.2,24.1,70,1850,120),family:p(64.8,'',60,1350,95)};
+}
+boot();
+</script>
+</body>
+</html>
