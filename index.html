@@ -67,6 +67,17 @@ background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,tr
 .muted{color:var(--mu);font-size:12px}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--kh);color:#15170f;padding:10px 16px;border-radius:10px;font-weight:700;z-index:20;display:none}
 .center{text-align:center;padding:60px 20px;color:var(--mu)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--od);background:transparent;color:var(--tx);border-radius:18px;padding:7px 14px;font:700 14px 'Noto Sans TC'}
+.chip.on{background:var(--od);border-color:var(--kh);color:var(--kh)}.chip b{color:var(--am)}
+.pick{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed #3a3f2e;cursor:pointer}
+.pick .pk{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--od);display:grid;place-items:center;color:var(--mu);font-weight:900}
+.pick.on .pk{background:var(--ok);border-color:var(--ok);color:#15170f}
+.pick .pn{font-weight:700;font-size:15px}.pick .ps{font-size:12px;color:var(--mu);margin-top:2px}
+.eq{font-size:11px;font-weight:700;color:var(--kh);border:1px solid #4a4f3a;border-radius:4px;padding:0 4px;vertical-align:2px}
+.ex .x{flex:none;background:transparent;border:0;color:var(--mu);font-size:18px;padding:0 4px}
+.mini{margin-top:8px;background:transparent;border:1px dashed #4a4f3a;color:var(--mu);border-radius:8px;padding:6px 10px;font:700 12px 'Noto Sans TC'}
+.btn+.btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -74,56 +85,91 @@ background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,tr
 <div class="timer" id="timer"><div class="t mono" id="tt">00</div><div class="x" id="tx">組間休息</div><button onclick="addRest(30)">+30秒</button><button onclick="stopRest()">跳過</button></div>
 <div class="toast" id="toast"></div>
 <script>
-// ====== 設定（部署時填入）======
+// ====== 設定 ======
 var LIFF_ID = '2013131756-MPDJ85SF';
 var API = 'https://script.google.com/macros/s/AKfycbwRacWUJZ2htkYhAhdsJ87IS1D09cgpgGWtKd2A1a8uuVM115zx496tgaWDjWQLMERO/exec';
 
-// ====== 課表 ======
-// t: w=器材重量 kb=壺鈴 bw=徒手次數 sec=秒數；lo/hi=次數範圍；start=起始重量；inc=加重幅度
-function E(k,n,en,sets,lo,hi,rest,t,start,inc,tip,alt,q){return{k:k,n:n,en:en,sets:sets,lo:lo,hi:hi,rest:rest,t:t,start:start,inc:inc,tip:tip,alt:alt,q:q};}
-var X = {
- bsq:['槓鈴背蹲','Barbell Back Squat','槓放在上背（斜方肌），腳與肩同寬、腳尖微外八。吸氣收緊核心，臀部往後坐，蹲到大腿約與地面平行，膝蓋跟腳尖同方向。局裡請設好深蹲架安全槓。','啞鈴高腳杯深蹲','槓鈴深蹲 教學'],
- bp:['槓鈴臥推','Bench Press','肩胛骨往後下收、雙腳踩穩地。槓慢慢降到胸口（約乳頭線），手肘約 45 度，推起時不聳肩、屁股不離椅。一定要設安全槓或找人保護。','啞鈴臥推','槓鈴臥推 教學'],
- crow:['滑輪坐姿划船','Seated Cable Row','挺胸坐直，先把肩胛骨往後夾，再把手肘拉到肋骨旁。身體不前後晃，回去時慢慢放。','啞鈴單手划船','坐姿划船 教學'],
- plank:['平板撐','Plank','手肘在肩膀正下方，頭到腳跟一直線。收腹、夾臀，不塌腰也不翹屁股，正常呼吸。','跪姿平板撐','平板支撐 正確姿勢'],
- rdl:['槓鈴羅馬尼亞硬舉','Romanian Deadlift','膝蓋微彎固定，臀部往後推，槓貼著大腿往下滑，大腿後側有拉伸感（約膝蓋下方）就站起。背全程打直。','啞鈴羅馬尼亞硬舉','羅馬尼亞硬舉 教學'],
- ohp:['槓鈴站姿肩推','Overhead Press','夾緊核心和臀部，槓從鎖骨推到頭頂正上方，推的時候頭稍往後讓槓直直上去，不要後仰拱腰。','坐姿啞鈴肩推','槓鈴肩推 教學'],
- lpd:['滑輪下拉','Lat Pulldown','握距略寬於肩，挺胸，把槓拉到上胸，想像手肘往下往後插進口袋。回去時慢慢放。','彈力帶輔助引體向上','滑輪下拉 教學'],
- lunge:['啞鈴反向弓箭步','Reverse Lunge','雙手各拿啞鈴，一腳往後跨一大步，後膝降到快碰地，前腳腳跟出力站回。次數為每腳。','徒手弓箭步','反向弓箭步 教學'],
- gsq:['高腳杯深蹲','Goblet Squat','雙手捧住啞鈴／壺鈴在胸前，手肘在膝蓋內側。下蹲 3 秒、起身 1 秒，蹲到大腿平行。','徒手深蹲（扶椅子）','高腳杯深蹲 教學'],
- dbp:['啞鈴臥推','Dumbbell Bench Press','躺在臥推椅，肩胛骨夾緊，啞鈴降到胸口兩側，手肘約 45 度，推起時兩顆啞鈴往中間靠。','跪姿伏地挺身','啞鈴臥推 教學'],
- dbrdl:['啞鈴羅馬尼亞硬舉','DB Romanian Deadlift','雙手各拿啞鈴，膝蓋微彎固定，臀部往後推、啞鈴貼腿往下，大腿後側有拉伸感就站起，背打直。','徒手早安體前屈','啞鈴羅馬尼亞硬舉 教學'],
- dbsp:['坐姿啞鈴肩推','Seated DB Press','背靠椅背坐直，啞鈴從耳朵高度往上推到手臂快打直，下放時慢慢回到耳朵高度。','站姿彈力帶肩推','啞鈴肩推 教學'],
- bridge:['臀橋','Glute Bridge','躺平屈膝，腳跟出力把臀部推高，到膝、髖、肩一直線，頂端夾臀停 1 秒。進階可放壺鈴在腹部。','單腳臀橋','臀橋 教學'],
- kgsq:['壺鈴高腳杯深蹲','KB Goblet Squat','雙手捧壺鈴在胸前，下蹲 3 秒慢慢降、起身 1 秒。壺鈴太輕就用慢速度增加難度。','徒手深蹲','壺鈴高腳杯深蹲'],
- pu:['伏地挺身','Push-up','手略寬於肩，頭到腳一直線，胸口降到離地約一個拳頭再推起。做不到 8 下就改跪姿。','跪姿伏地挺身','伏地挺身 正確姿勢'],
- kpu:['跪姿伏地挺身','Knee Push-up','膝蓋著地，膝到頭一直線，胸口慢慢降到快碰地再推起。輕鬆做到 15 下就改一般伏地挺身。','手撐桌子伏地挺身','跪姿伏地挺身 教學'],
- krow:['壺鈴單手划船','KB One-arm Row','同側手和膝撐在椅子上，背打平，把壺鈴拉到腰側，停一下再慢慢放。次數為每邊。','彈力帶划船','壺鈴單手划船'],
- swing:['壺鈴擺盪','KB Swing','髖關節往後推（像關車門），再用臀部往前爆發把壺鈴盪到胸口高度。手只是掛著，不是用手舉。','壺鈴硬舉','壺鈴擺盪 教學'],
- bss:['保加利亞分腿蹲','Bulgarian Split Squat','後腳背放在椅子上，前腳往前一大步，身體垂直往下蹲。可手持壺鈴。次數為每腳。','原地弓箭步','保加利亞分腿蹲 教學'],
- pike:['派克伏地挺身','Pike Push-up','屁股抬高成倒 V，頭往雙手中間的地板降，練肩膀。','手撐椅子的派克推','派克伏地挺身'],
- bug:['死蟲','Dead Bug','躺平、腰貼地，手舉向天花板、膝蓋 90 度。對側手腳慢慢伸直再收回，腰不能離地。次數為每邊。','只動腳的死蟲','死蟲 核心訓練'],
- krdl:['壺鈴羅馬尼亞硬舉','KB Romanian Deadlift','雙手握壺鈴，膝蓋微彎，臀部往後推、壺鈴貼腿往下，大腿後側有拉伸感就站起。','徒手早安體前屈','壺鈴硬舉 教學'],
- kpress:['壺鈴單手肩推','KB One-arm Press','壺鈴從肩膀推到頭頂，手臂伸直，核心夾緊不後仰。次數為每邊。','坐姿肩推','壺鈴肩推 教學'],
- kplank:['跪姿平板撐','Knee Plank','手肘在肩膀正下方，膝蓋著地，膝到頭一直線，收腹不塌腰。','靠牆平板撐','跪姿平板撐']
-};
-function S(k,sets,lo,hi,rest,t,start,inc){var x=X[k];return E(k,x[0],x[1],sets,lo,hi,rest,t,start,inc,x[2],x[3],x[4]);}
-var PLAN = {
- owner:{
-  gym:{A:{t:'全身 A・力量',d:'下肢深蹲＋胸推＋背拉',ex:[S('bsq',3,6,8,120,'w',20,2.5),S('bp',3,6,8,120,'w',20,2.5),S('crow',3,10,12,90,'w',25,2.5),S('plank',3,30,45,60,'sec',0,0)]},
-       B:{t:'全身 B・力量',d:'後側鏈＋肩推＋背拉',ex:[S('rdl',3,8,10,120,'w',30,5),S('ohp',3,6,8,120,'w',20,2.5),S('lpd',3,10,12,90,'w',30,2.5),S('lunge',2,8,10,60,'w',6,2)]}},
-  home:{A:{t:'在家 A・壺鈴',d:'慢速深蹲＋伏地挺身＋划船',ex:[S('kgsq',3,12,15,60,'kb',6,0),S('pu',3,8,15,60,'bw',0,0),S('krow',3,12,15,60,'kb',6,0),S('plank',3,40,60,45,'sec',0,0)]},
-        B:{t:'在家 B・壺鈴',d:'擺盪＋分腿蹲＋肩部＋核心',ex:[S('swing',3,15,20,60,'kb',6,0),S('bss',3,8,12,60,'kb',4,0),S('pike',3,6,10,60,'bw',0,0),S('bug',3,8,12,45,'bw',0,0)]}}},
- family:{
-  gym:{A:{t:'全身 A・入門',d:'深蹲＋推＋拉，先學動作',ex:[S('gsq',3,10,12,90,'w',6,2),S('dbp',3,10,12,90,'w',4,1),S('crow',3,10,12,75,'w',15,2.5),S('kplank',3,20,30,45,'sec',0,0)]},
-       B:{t:'全身 B・入門',d:'臀腿後側＋下拉＋肩',ex:[S('dbrdl',3,10,12,90,'w',6,2),S('lpd',3,10,12,75,'w',15,2.5),S('dbsp',2,10,12,75,'w',3,1),S('bridge',3,12,15,45,'bw',0,0)]}},
-  home:{A:{t:'在家 A・入門',d:'深蹲＋跪姿推＋划船',ex:[S('kgsq',3,10,12,75,'kb',6,0),S('kpu',3,8,12,60,'bw',0,0),S('krow',3,10,12,60,'kb',4,0),S('kplank',3,20,30,45,'sec',0,0)]},
-        B:{t:'在家 B・入門',d:'臀腿＋肩＋核心',ex:[S('krdl',3,10,12,75,'kb',6,0),S('bridge',3,12,15,45,'bw',0,0),S('kpress',2,8,10,60,'kb',4,0),S('bug',3,6,8,45,'bw',0,0)]}}}
-};
+// ====== 動作庫 ======
+// eq：bb 槓鈴 / db 啞鈴 / cb 滑輪 / mc 機械 / kb 壺鈴 / bw 徒手；t：w 記重量、bw 記次數、sec 記秒數
+// so / sf：彥鋒 / 老婆 第一次的建議重量；inc：全部組數做到上限後，下次加多少
+var CATS = [['chest','胸'],['back','背'],['shoulder','肩'],['leg','腿'],['full','全身']];
+var EQ = {bb:'槓鈴',db:'啞鈴',cb:'滑輪',mc:'機械',kb:'壺鈴',bw:'徒手'};
+var HOME_EQ = {kb:1,bw:1};
+function L(cat,k,n,en,eq,sets,lo,hi,rest,t,so,sf,inc,tip,alt,q){return{cat:cat,k:k,n:n,en:en,eq:eq,sets:sets,lo:lo,hi:hi,rest:rest,t:t,so:so,sf:sf,inc:inc,tip:tip,alt:alt,q:q};}
+var LIB = [
+ // ---- 胸 ----
+ L('chest','bp','槓鈴臥推','Bench Press','bb',3,6,8,120,'w',20,15,2.5,'肩胛骨往後下收、雙腳踩穩。槓慢慢降到胸口（約乳頭線），手肘約 45 度，推起時不聳肩、屁股不離椅。一定要設安全槓或找人保護。','啞鈴臥推','槓鈴臥推 教學'),
+ L('chest','ibp','上斜槓鈴臥推','Incline Bench Press','bb',3,6,8,120,'w',20,15,2.5,'椅背調 30–45 度，槓降到鎖骨下方的上胸，手肘不要過度外開。練上胸。','上斜啞鈴臥推','上斜臥推 教學'),
+ L('chest','dbp','啞鈴臥推','Dumbbell Bench Press','db',3,8,12,90,'w',12,4,2,'肩胛骨夾緊，啞鈴降到胸口兩側，手肘約 45 度，推起時兩顆啞鈴往中間靠。','伏地挺身','啞鈴臥推 教學'),
+ L('chest','idbp','上斜啞鈴臥推','Incline DB Press','db',3,8,12,90,'w',10,4,2,'椅背 30–45 度，啞鈴從上胸兩側推起，頂端不要互撞。','上斜伏地挺身','上斜啞鈴臥推 教學'),
+ L('chest','fly','啞鈴飛鳥','Dumbbell Fly','db',3,10,12,60,'w',6,3,1,'手肘微彎固定，像抱大樹一樣往兩側打開到胸口有拉伸感，再用胸肌夾回來。重量要輕。','滑輪夾胸','啞鈴飛鳥 教學'),
+ L('chest','cfly','滑輪夾胸','Cable Fly','cb',3,12,15,60,'w',10,5,2.5,'站在滑輪中間，身體微前傾，手肘微彎往前下方夾，最後停 1 秒擠胸。','啞鈴飛鳥','滑輪夾胸 教學'),
+ L('chest','mcp','機械胸推','Machine Chest Press','mc',3,10,12,75,'w',25,10,5,'座椅調到握把在胸口高度，背貼椅背推出，回來時慢慢放，不要讓重量片撞到。','啞鈴臥推','機械胸推 教學'),
+ L('chest','dip','雙槓撐體','Dips','bw',3,6,12,90,'bw',0,0,0,'身體微前傾練胸，降到上臂約與地面平行就推起。肩膀會痛就不要做太深。','跪姿伏地挺身','雙槓撐體 教學'),
+ L('chest','pu','伏地挺身','Push-up','bw',3,8,15,60,'bw',0,0,0,'手略寬於肩，頭到腳一直線，胸口降到離地約一個拳頭再推起。做不到 8 下就改跪姿。','跪姿伏地挺身','伏地挺身 正確姿勢'),
+ L('chest','kpu','跪姿伏地挺身','Knee Push-up','bw',3,8,15,60,'bw',0,0,0,'膝蓋著地，膝到頭一直線，胸口慢慢降到快碰地再推起。輕鬆做到 15 下就改一般伏地挺身。','手撐桌子伏地挺身','跪姿伏地挺身 教學'),
+ L('chest','kfp','壺鈴地板臥推','KB Floor Press','kb',3,10,15,60,'w',6,4,0,'躺在地上屈膝，壺鈴握在胸口上方，上臂碰地就推起，一次一手或雙手都可以。次數為每邊。','伏地挺身','壺鈴地板臥推'),
+ L('chest','dpu','下斜伏地挺身','Decline Push-up','bw',3,6,12,60,'bw',0,0,0,'腳放在椅子上、手撐地，身體一直線往下推，練上胸和肩膀，比一般伏地挺身難。','伏地挺身','下斜伏地挺身 教學'),
+ // ---- 背 ----
+ L('back','dl','槓鈴硬舉','Deadlift','bb',3,5,6,150,'w',40,20,5,'槓在腳掌中間，臀部往後、背打直抓槓，腳推地把槓沿著腿拉起，站直時夾臀不後仰。','啞鈴羅馬尼亞硬舉','硬舉 教學'),
+ L('back','bbrow','槓鈴划船','Barbell Row','bb',3,8,10,90,'w',30,15,2.5,'膝微彎、上身前傾約 45 度，背打直，把槓拉到肚臍，手肘往後不是往外。','啞鈴單手划船','槓鈴划船 教學'),
+ L('back','lpd','滑輪下拉','Lat Pulldown','cb',3,10,12,90,'w',30,15,2.5,'握距略寬於肩，挺胸，把槓拉到上胸，想像手肘往下往後插進口袋。回去時慢慢放。','彈力帶輔助引體向上','滑輪下拉 教學'),
+ L('back','crow','滑輪坐姿划船','Seated Cable Row','cb',3,10,12,90,'w',25,15,2.5,'挺胸坐直，先把肩胛骨往後夾，再把手肘拉到肋骨旁。身體不前後晃，回去時慢慢放。','啞鈴單手划船','坐姿划船 教學'),
+ L('back','pullup','引體向上','Pull-up','bw',3,3,8,120,'bw',0,0,0,'正手握略寬於肩，先把肩膀往下壓再拉，下巴過槓，下放要慢。拉不起來就用彈力帶輔助或先做滑輪下拉。','滑輪下拉','引體向上 教學'),
+ L('back','dbrow','啞鈴單手划船','One-arm DB Row','db',3,10,12,60,'w',14,6,2,'同側手和膝撐在椅子上，背打平，把啞鈴拉到腰側，停一下再慢慢放。次數為每邊。','壺鈴單手划船','啞鈴單手划船 教學'),
+ L('back','sapd','直臂下拉','Straight-arm Pulldown','cb',3,12,15,60,'w',15,7.5,2.5,'站姿身體微前傾，手臂幾乎打直，從頭頂前方把繩索／槓壓到大腿前，感覺背闊肌在出力。','彈力帶直臂下拉','直臂下拉 教學'),
+ L('back','krow','壺鈴單手划船','KB One-arm Row','kb',3,12,15,60,'w',6,4,0,'同側手和膝撐在椅子上，背打平，把壺鈴拉到腰側，停一下再慢慢放。次數為每邊。','彈力帶划船','壺鈴單手划船'),
+ L('back','superman','超人式','Superman','bw',3,10,15,45,'bw',0,0,0,'趴在地上，手腳同時抬離地面，停 2 秒再放下，練下背和臀部。','鳥狗式','超人式 背部訓練'),
+ L('back','invrow','反向划船','Inverted Row','bw',3,6,12,60,'bw',0,0,0,'躺在穩固的桌子或史密斯架下，抓住邊緣，身體打直把胸口拉向桌緣。腳越靠前越難。','彈力帶划船','反向划船 教學'),
+ L('back','khp','壺鈴高拉','KB High Pull','kb',3,10,12,60,'w',6,4,0,'雙腳與肩同寬，從兩腿間用髖部力量把壺鈴拉到胸口，手肘往上往外，練上背和斜方肌。','壺鈴單手划船','壺鈴高拉'),
+ // ---- 肩 ----
+ L('shoulder','ohp','槓鈴站姿肩推','Overhead Press','bb',3,6,8,120,'w',20,10,2.5,'夾緊核心和臀部，槓從鎖骨推到頭頂正上方，推的時候頭稍往後讓槓直直上去，不要後仰拱腰。','坐姿啞鈴肩推','槓鈴肩推 教學'),
+ L('shoulder','dbsp','坐姿啞鈴肩推','Seated DB Press','db',3,8,12,90,'w',10,3,2,'背靠椅背坐直，啞鈴從耳朵高度往上推到手臂快打直，下放時慢慢回到耳朵高度。','機械肩推','啞鈴肩推 教學'),
+ L('shoulder','lat','啞鈴側平舉','Lateral Raise','db',3,12,15,60,'w',5,2,1,'手肘微彎，往兩側抬到與肩同高，想像把啞鈴往外推而不是往上甩，不聳肩。重量寧輕勿重。','滑輪側平舉','啞鈴側平舉 教學'),
+ L('shoulder','front','啞鈴前平舉','Front Raise','db',3,10,12,60,'w',5,2,1,'手臂微彎往前抬到與肩同高，身體不要往後仰借力。','壺鈴前平舉','前平舉 教學'),
+ L('shoulder','rfly','俯身反向飛鳥','Rear Delt Fly','db',3,12,15,60,'w',4,2,1,'上身前傾、背打直，手肘微彎往兩側打開，練後三角，避免圓肩。','滑輪臉拉','反向飛鳥 教學'),
+ L('shoulder','facepull','滑輪臉拉','Face Pull','cb',3,12,15,60,'w',15,7.5,2.5,'繩索調到眼睛高度，往臉的方向拉，手肘高、最後雙手往外轉，練後肩和改善姿勢。','俯身反向飛鳥','滑輪臉拉 教學'),
+ L('shoulder','clat','滑輪側平舉','Cable Lateral Raise','cb',3,12,15,60,'w',5,2.5,2.5,'滑輪在最低點，單手從身體另一側往外上方抬到與肩同高。次數為每邊。','啞鈴側平舉','滑輪側平舉 教學'),
+ L('shoulder','mcsp','機械肩推','Machine Shoulder Press','mc',3,10,12,75,'w',20,10,5,'座椅調到握把在肩膀高度，背貼椅背推上去，不要鎖死手肘。','坐姿啞鈴肩推','機械肩推 教學'),
+ L('shoulder','kpress','壺鈴單手肩推','KB One-arm Press','kb',3,8,12,60,'w',6,4,0,'壺鈴從肩膀推到頭頂，手臂伸直，核心夾緊不後仰。次數為每邊。','坐姿肩推','壺鈴肩推 教學'),
+ L('shoulder','pike','派克伏地挺身','Pike Push-up','bw',3,6,10,60,'bw',0,0,0,'屁股抬高成倒 V，頭往雙手中間的地板降，練肩膀。','手撐椅子的派克推','派克伏地挺身'),
+ L('shoulder','klat','壺鈴側平舉','KB Lateral Raise','kb',3,12,15,60,'w',4,4,0,'用 4 kg 壺鈴，手肘微彎往兩側抬到與肩同高，慢慢放下。單手做也可以。','彈力帶側平舉','側平舉 教學'),
+ L('shoulder','kfront','壺鈴前平舉','KB Front Raise','kb',3,10,12,60,'w',6,4,0,'雙手握壺鈴把手，手臂微彎往前抬到與肩同高，身體不後仰。','啞鈴前平舉','壺鈴前平舉'),
+ L('shoulder','krfly','壺鈴俯身反向飛鳥','KB Rear Delt Fly','kb',3,12,15,60,'w',4,4,0,'上身前傾、背打直，單手拿 4 kg 壺鈴往側邊打開，練後肩。次數為每邊。','俯身 Y 字上舉','反向飛鳥 教學'),
+ // ---- 腿 ----
+ L('leg','bsq','槓鈴背蹲','Barbell Back Squat','bb',3,6,8,120,'w',20,15,2.5,'槓放在上背，腳與肩同寬、腳尖微外八。吸氣收緊核心，臀部往後坐，蹲到大腿約與地面平行，膝蓋跟腳尖同方向。請設好深蹲架安全槓。','高腳杯深蹲','槓鈴深蹲 教學'),
+ L('leg','rdl','槓鈴羅馬尼亞硬舉','Romanian Deadlift','bb',3,8,10,120,'w',30,15,5,'膝蓋微彎固定，臀部往後推，槓貼著大腿往下滑，大腿後側有拉伸感（約膝蓋下方）就站起。背全程打直。','啞鈴羅馬尼亞硬舉','羅馬尼亞硬舉 教學'),
+ L('leg','hipthrust','槓鈴臀推','Hip Thrust','bb',3,8,12,90,'w',30,20,5,'上背靠在椅子邊緣，槓放在髖部（墊護墊），腳跟出力把臀部推高到身體一直線，頂端夾臀 1 秒。','臀橋','臀推 教學'),
+ L('leg','legpress','腿推機','Leg Press','mc',3,10,12,90,'w',60,30,10,'腳與肩同寬踩在踏板中間，膝蓋往胸口方向降到約 90 度再推回，不要鎖死膝蓋、下背不離椅。','高腳杯深蹲','腿推機 教學'),
+ L('leg','legext','腿屈伸','Leg Extension','mc',3,12,15,60,'w',20,10,5,'坐好、腳踝勾住滾筒，把小腿往上踢到伸直，頂端停 1 秒再慢慢放，練大腿前側。','徒手靠牆蹲','腿屈伸 教學'),
+ L('leg','legcurl','腿彎舉','Leg Curl','mc',3,12,15,60,'w',20,10,5,'滾筒在腳踝後方，把腳跟往屁股方向勾，慢慢放回，練大腿後側。','臀橋','腿彎舉 教學'),
+ L('leg','gsq','啞鈴高腳杯深蹲','Goblet Squat','db',3,10,12,90,'w',16,6,2,'雙手捧住啞鈴在胸前，手肘在膝蓋內側。下蹲 3 秒、起身 1 秒，蹲到大腿平行。','徒手深蹲','高腳杯深蹲 教學'),
+ L('leg','lunge','啞鈴反向弓箭步','Reverse Lunge','db',3,8,10,60,'w',8,3,2,'雙手各拿啞鈴，一腳往後跨一大步，後膝降到快碰地，前腳腳跟出力站回。次數為每腳。','徒手弓箭步','反向弓箭步 教學'),
+ L('leg','bss','保加利亞分腿蹲','Bulgarian Split Squat','kb',3,8,12,60,'w',6,4,0,'後腳背放在椅子上，前腳往前一大步，身體垂直往下蹲。可手持壺鈴，徒手就填 0。次數為每腳。','原地弓箭步','保加利亞分腿蹲 教學'),
+ L('leg','kgsq','壺鈴高腳杯深蹲','KB Goblet Squat','kb',3,12,15,60,'w',6,6,0,'雙手捧壺鈴在胸前，下蹲 3 秒慢慢降、起身 1 秒。壺鈴太輕就用慢速度增加難度。','徒手深蹲','壺鈴高腳杯深蹲'),
+ L('leg','krdl','壺鈴羅馬尼亞硬舉','KB Romanian Deadlift','kb',3,12,15,60,'w',6,6,0,'雙手握壺鈴，膝蓋微彎，臀部往後推、壺鈴貼腿往下，大腿後側有拉伸感就站起。','徒手早安體前屈','壺鈴硬舉 教學'),
+ L('leg','bridge','臀橋','Glute Bridge','bw',3,12,15,45,'bw',0,0,0,'躺平屈膝，腳跟出力把臀部推高，到膝、髖、肩一直線，頂端夾臀停 1 秒。進階可放壺鈴在腹部。','單腳臀橋','臀橋 教學'),
+ L('leg','calf','站姿提踵','Calf Raise','bw',3,15,20,45,'bw',0,0,0,'前腳掌踩在階梯邊緣，腳跟往下沉到底再踮到最高，停 1 秒。','坐姿提踵','提踵 小腿訓練'),
+ // ---- 全身 ----
+ L('full','swing','壺鈴擺盪','KB Swing','kb',3,15,20,60,'w',6,6,0,'髖關節往後推（像用屁股關車門），再用臀部往前爆發把壺鈴盪到胸口高度。手只是掛著，不是用手舉。','壺鈴硬舉','壺鈴擺盪 教學'),
+ L('full','thruster','啞鈴推舉深蹲','DB Thruster','db',3,10,12,90,'w',8,3,1,'啞鈴扛在肩上蹲下，起身的力量順勢把啞鈴推過頭頂，一氣呵成。心肺負荷大。','壺鈴推舉深蹲','啞鈴 thruster 教學'),
+ L('full','burpee','波比跳','Burpee','bw',3,8,12,60,'bw',0,0,0,'蹲下手撐地、雙腳往後跳成平板、（可加伏地挺身）、跳回、站起跳躍。膝蓋不舒服就不要跳，用走的。','不跳的波比','波比跳 教學'),
+ L('full','farmer','農夫走路','Farmer Carry','db',3,30,45,60,'sec',16,8,2,'雙手各提一顆重啞鈴（或壺鈴），挺胸收腹、肩膀往下壓，穩穩走。記的是秒數。','壺鈴農夫走路','農夫走路 教學'),
+ L('full','kfarmer','壺鈴農夫走路','KB Farmer Carry','kb',3,30,45,45,'sec',6,6,0,'雙手各提壺鈴，挺胸、不聳肩，小步穩穩走或原地踏步。記的是秒數。','原地高抬腿','農夫走路'),
+ L('full','plank','平板撐','Plank','bw',3,30,60,45,'sec',0,0,0,'手肘在肩膀正下方，頭到腳跟一直線。收腹、夾臀，不塌腰也不翹屁股，正常呼吸。','跪姿平板撐','平板支撐 正確姿勢'),
+ L('full','kplank','跪姿平板撐','Knee Plank','bw',3,20,40,45,'sec',0,0,0,'手肘在肩膀正下方，膝蓋著地，膝到頭一直線，收腹不塌腰。','靠牆平板撐','跪姿平板撐'),
+ L('full','climber','登山者','Mountain Climber','bw',3,20,40,45,'sec',0,0,0,'平板支撐姿勢，左右膝輪流快速往胸口帶，屁股不要翹高。記的是秒數。','慢速登山者','登山者 運動'),
+ L('full','bug','死蟲','Dead Bug','bw',3,8,12,45,'bw',0,0,0,'躺平、腰貼地，手舉向天花板、膝蓋 90 度。對側手腳慢慢伸直再收回，腰不能離地。次數為每邊。','只動腳的死蟲','死蟲 核心訓練'),
+ L('full','kclean','壺鈴單手上搏推舉','KB Clean & Press','kb',3,6,10,60,'w',6,4,0,'壺鈴從兩腳間用髖部力量上搏到肩膀，再推過頭頂。動作熟練前先放慢。次數為每邊。','壺鈴單手肩推','壺鈴 clean and press')
+];
+var LIBK = {}; LIB.forEach(function(e){LIBK[e.k]=e;});
 var NAME={owner:'彥鋒',family:'老婆'}, HEIGHT={owner:172,family:170};
+function catName(c){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===c)return CATS[i][1];return c;}
+function hasW(e){return e.t==='w'||(e.t==='sec'&&!!(e.so||e.sf));}
+function exStart(e,r){return r==='family'?e.sf:e.so;}
 
 // ====== 狀態 ======
-var st={me:null,view:null,data:null,place:'gym',w:null,token:null,demo:/demo=1/.test(location.search)};
+var st={me:null,view:null,data:null,place:'gym',cat:'chest',sel:[],w:null,adding:false,token:null,demo:/demo=1/.test(location.search)};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function toast(m,ms){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},ms||2200);}
@@ -135,7 +181,6 @@ function api(body){
   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error);return j;});
 }
-
 function boot(){
   if(st.demo){st.token='demo';return load();}
   liff.init({liffId:LIFF_ID}).then(function(){
@@ -147,17 +192,38 @@ function load(){
   return api({act:'state'}).then(function(d){
     st.data=d; st.me=d.me; if(!st.view)st.view=d.me;
     var sp=ls('gym_place_'+st.me); if(sp)st.place=sp;
-    var w=ls('gym_wip_'+st.me); if(w&&w.date===d.today)st.w=w;
+    var w=ls('gym_wip2_'+st.me); if(w&&w.date===d.today)st.w=w;
     render();
   }).catch(function(e){$('app').innerHTML='<div class="center">讀取失敗：'+esc(e.message)+'<br><br><button class="btn ghost" onclick="load()">重試</button></div>';});
 }
 
 // ====== 首頁 ======
-function nextPlan(p){var last=p.lastPlan;return last==='A'?'B':'A';}
-function render(){ if(st.w&&st.view===st.me) return renderWorkout(); renderHome(); }
+function render(){ if(st.w&&st.view===st.me&&!st.adding) return renderWorkout(); renderHome(); }
+function lastText(r,e){var l=st.data[r].last[e.k];if(!l)return '';var s=l.sets[l.sets.length-1];return '上次 '+(hasW(e)&&l.w!==''?l.w+'kg×':'')+s.reps+(e.t==='sec'?'秒':'')+'（'+l.date.slice(5)+'）';}
+function pickerList(){
+  var r=st.me, home=st.place==='home';
+  var list=LIB.filter(function(e){return e.cat===st.cat&&(!home||HOME_EQ[e.eq]);});
+  if(!list.length)return '<div class="muted">這個部位在家版沒有可做的動作，請切到局裡版。</div>';
+  return list.map(function(e){
+    var on=st.sel.indexOf(e.k)>=0||(st.adding&&st.w&&st.w.ex.some(function(x){return x.k===e.k;}));
+    var lt=lastText(r,e);
+    return '<div class="pick'+(on?' on':'')+'" onclick="togglePick(\''+e.k+'\')"><div class="pk">'+(on?'✓':'+')+'</div><div style="flex:1;min-width:0"><div class="pn">'+esc(e.n)+' <span class="eq">'+EQ[e.eq]+'</span></div><div class="ps">'+e.sets+'×'+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+(e.t==='sec'?' 秒':'')+(lt?'・'+esc(lt):'')+'</div></div></div>';
+  }).join('');
+}
+function renderPicker(){
+  var counts={};st.sel.forEach(function(k){var c=LIBK[k].cat;counts[c]=(counts[c]||0)+1;});
+  var h='<div class="seg">'+'<button class="'+(st.place==='gym'?'on':'')+'" onclick="setPlace(\'gym\')">🏢 局裡版</button><button class="'+(st.place==='home'?'on':'')+'" onclick="setPlace(\'home\')">🏠 在家版</button></div>'+
+   '<div class="card"><h3>'+(st.adding?'加動作到這堂':'自由搭配今天的動作')+'</h3><div class="chips">'+
+   CATS.map(function(c){return '<button class="chip'+(st.cat===c[0]?' on':'')+'" onclick="setCat(\''+c[0]+'\')">'+c[1]+(counts[c[0]]?' <b>'+counts[c[0]]+'</b>':'')+'</button>';}).join('')+'</div>'+
+   '<div class="muted" style="margin:8px 0 4px">點選要做的動作，可以跨部位混搭；'+(st.place==='home'?'在家版只列壺鈴和徒手動作。':'局裡版列出全部器材。')+'</div>'+
+   '<div id="plist">'+pickerList()+'</div></div>';
+  if(st.adding) h+='<div class="foot"><button class="btn" onclick="addToWorkout()">加入 '+st.sel.length+' 個動作，回到訓練</button></div>';
+  else h+='<div class="foot"><button class="btn" '+(st.sel.length?'':'disabled ')+'onclick="startWorkout()">'+(st.sel.length?'開始訓練（'+st.sel.length+' 個動作）':'先點選動作')+'</button></div>';
+  return h;
+}
 function renderHome(){
   var d=st.data, r=st.view, p=d[r], mine=r===st.me;
-  var np=nextPlan(p), pl=PLAN[r][st.place][np];
+  if(st.adding){$('app').innerHTML='<div class="top"><div class="patch">＋</div><div><h1>加動作</h1><small>選好按下方按鈕</small></div></div>'+renderPicker()+'<button class="btn ghost" onclick="st.adding=false;st.sel=[];render()">取消，回到訓練</button>';return;}
   var kcalPct=Math.min(100,Math.round(p.kcal/p.kcalTarget*100)), proPct=Math.min(100,Math.round(p.protein/p.proteinTarget*100));
   var labels=['一','二','三','四','五','六','日'];
   var week=p.week.map(function(x,i){var cls='dot'+(x.done?' done':'')+(x.date===d.today?' today':'');return '<div class="day">'+labels[i]+'<div class="'+cls+'">'+(x.done?'✓':+x.date.slice(8))+'</div></div>';}).join('');
@@ -172,71 +238,77 @@ function renderHome(){
    '<div class="stat" style="text-align:left"><span>今日蛋白質</span><b class="mono">'+p.protein+' <small style="font-size:12px;color:var(--mu)">/ '+p.proteinTarget+' g</small></b><div class="bar"><i style="width:'+proPct+'%;background:var(--ok)"></i></div></div></div>'+
    '<div class="muted" style="margin-top:8px">熱量、蛋白質接小李子「吃什麼」的紀錄</div></div>'+
   '<div class="card"><h3>本週訓練　<span class="mono" style="color:var(--tx)">'+p.week.filter(function(x){return x.done;}).length+'</span> 次</h3><div class="week">'+week+'</div></div>';
-  if(mine){
-    h+='<div class="seg"><button class="'+(st.place==='gym'?'on':'')+'" onclick="setPlace(\'gym\')">🏢 局裡版</button><button class="'+(st.place==='home'?'on':'')+'" onclick="setPlace(\'home\')">🏠 在家版</button></div>'+
-    '<div class="card next"><div class="wm mono">'+np+'</div><div class="lbl">▶ 下一堂・'+np+' 日</div><div class="ttl">'+esc(pl.t)+'</div><div class="muted">'+esc(pl.d)+'・約 30 分鐘・'+pl.ex.length+' 個動作</div><ul>'+
-    pl.ex.map(function(e){return '<li>'+esc(e.n)+'　'+e.sets+'×'+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+(e.t==='sec'?' 秒':'')+'</li>';}).join('')+'</ul>'+
-    '<button class="btn" onclick="startWorkout(\''+np+'\')">開始訓練</button>'+
-    '<button class="btn ghost" style="margin-top:8px" onclick="startWorkout(\''+(np==='A'?'B':'A')+'\')">改練 '+(np==='A'?'B':'A')+' 日</button></div>';
-  }
-  h+='<div class="card"><h3>最近訓練</h3>'+(p.recent.length?p.recent.map(function(s){return '<div class="hist"><b>'+esc(s.date.slice(5))+'</b>　'+(s.place==='home'?'🏠':'🏢')+' '+esc(s.plan)+' 日・'+esc(s.summary)+'</div>';}).join(''):'<div class="muted">還沒有紀錄</div>')+'</div>';
+  if(mine) h+=renderPicker();
+  h+='<div class="card"><h3>最近訓練</h3>'+(p.recent.length?p.recent.map(function(s){return '<div class="hist"><b>'+esc(s.date.slice(5))+'</b>　'+(s.place==='home'?'🏠':'🏢')+' '+esc(s.plan)+'・'+esc(s.summary)+'</div>';}).join(''):'<div class="muted">還沒有紀錄</div>')+'</div>';
   if(st.demo)h+='<div class="muted" style="text-align:center">（示範模式：資料不會存）</div>';
-  $('app').innerHTML=h; window.scrollTo(0,0);
+  $('app').innerHTML=h;
 }
-function setView(r){st.view=r;render();}
-function setPlace(p){st.place=p;ls('gym_place_'+st.me,p);render();}
+function setView(r){st.view=r;render();window.scrollTo(0,0);}
+function setPlace(p){st.place=p;ls('gym_place_'+st.me,p);if(p==='home')st.sel=st.sel.filter(function(k){return HOME_EQ[LIBK[k].eq];});keepScroll(render);}
+function setCat(c){st.cat=c;keepScroll(render);}
+function togglePick(k){
+  if(st.adding&&st.w&&st.w.ex.some(function(x){return x.k===k;})){toast('這個動作已經在這堂裡了');return;}
+  var i=st.sel.indexOf(k); if(i>=0)st.sel.splice(i,1); else st.sel.push(k); keepScroll(render);
+}
+function keepScroll(fn){var y=window.scrollY;fn();window.scrollTo(0,y);}
 
 // ====== 重量建議 ======
 function suggest(r,e){
   var last=st.data[r].last[e.k];
-  if(e.t==='bw'||e.t==='sec'){
+  if(e.t==='bw'||(e.t==='sec'&&!e.so&&!e.sf)){
     if(!last)return{w:'',reps:e.lo,why:'第一次：目標 '+e.lo+(e.t==='sec'?' 秒':' 下')};
     var allTop=last.sets.every(function(s){return +s.reps>=e.hi;});
     var best=Math.max.apply(null,last.sets.map(function(s){return +s.reps||0;}));
-    return{w:'',reps:allTop?e.hi:Math.min(e.hi,best+1),why:allTop?'上次每組都到 '+e.hi+'，這次維持並放慢速度，或換進階動作':'上次最多 '+best+'，這次試著多 1'};
+    return{w:'',reps:allTop?e.hi:Math.min(e.hi,best+(e.t==='sec'?5:1)),why:allTop?'上次每組都到 '+e.hi+'，這次維持並放慢速度，或換進階動作':'上次最多 '+best+'，這次試著再多一點'};
   }
-  if(!last)return{w:e.start,reps:e.lo,why:'第一次：從 '+e.start+' kg 開始，先找回動作'};
+  var start=exStart(e,r);
+  if(!last||last.w===''||last.w==null)return{w:start,reps:e.lo,why:'第一次：從 '+start+' kg 開始，先找回動作，太輕太重直接改數字'};
   var w=+last.w, top=last.sets.every(function(s){return +s.reps>=e.hi;});
-  if(top&&e.inc)return{w:Math.round((w+e.inc)*10)/10,reps:e.lo,why:'上次 '+w+' kg 每組都做到 '+e.hi+' 下 → 加 '+e.inc+' kg'};
-  if(top&&!e.inc)return{w:w,reps:e.hi,why:'壺鈴不能加重：維持 '+w+' kg，下放再慢一點（3–4 秒）'};
-  return{w:w,reps:e.lo,why:'上次 '+w+' kg 還沒全部做到 '+e.hi+' 下 → 維持重量，多做 1 下'};
+  if(top&&e.inc)return{w:Math.round((w+e.inc)*10)/10,reps:e.lo,why:'上次 '+w+' kg 每組都做到 '+e.hi+' → 加 '+e.inc+' kg'};
+  if(top&&!e.inc)return{w:w,reps:e.hi,why:'維持 '+w+' kg，下放再慢一點（3–4 秒）增加難度'};
+  return{w:w,reps:e.lo,why:'上次 '+w+' kg 還沒全部做到 '+e.hi+' → 維持重量，多做 1 下'};
 }
 
 // ====== 訓練中 ======
-function startWorkout(plan){
-  var r=st.me, pl=PLAN[r][st.place][plan];
-  st.w={date:st.data.today,plan:plan,place:st.place,start:Date.now(),sid:r+'-'+Date.now(),
-    ex:pl.ex.map(function(e){var s=suggest(r,e);var sets=[];for(var i=0;i<e.sets;i++)sets.push({w:s.w,reps:s.reps,done:false});return{k:e.k,sets:sets,why:s.why};})};
-  saveW();render();
+function newEx(k){var e=LIBK[k],s=suggest(st.me,e),sets=[];for(var i=0;i<e.sets;i++)sets.push({w:s.w,reps:s.reps,done:false});return{k:k,sets:sets,why:s.why};}
+function startWorkout(){
+  if(!st.sel.length)return;
+  st.w={date:st.data.today,place:st.place,start:Date.now(),sid:st.me+'-'+Date.now(),ex:st.sel.map(newEx)};
+  st.sel=[];saveW();render();window.scrollTo(0,0);
 }
-function saveW(){ls('gym_wip_'+st.me,st.w);}
-function exDef(k){var pl=PLAN[st.me][st.w.place][st.w.plan];for(var i=0;i<pl.ex.length;i++)if(pl.ex[i].k===k)return pl.ex[i];}
+function openAdd(){st.adding=true;st.sel=[];st.place=st.w.place;render();window.scrollTo(0,0);}
+function addToWorkout(){st.sel.forEach(function(k){st.w.ex.push(newEx(k));});st.sel=[];st.adding=false;saveW();render();window.scrollTo(0,document.body.scrollHeight);}
+function removeEx(i){var x=st.w.ex[i];if(x.sets.some(function(s){return s.done;})&&!confirm('「'+LIBK[x.k].n+'」已經有做完的組，確定移除？'))return;st.w.ex.splice(i,1);saveW();keepScroll(renderWorkout);}
+function addSet(i){var x=st.w.ex[i],l=x.sets[x.sets.length-1];x.sets.push({w:l?l.w:'',reps:l?l.reps:LIBK[x.k].lo,done:false});saveW();keepScroll(renderWorkout);}
+function saveW(){ls('gym_wip2_'+st.me,st.w);}
+function sessionLabel(w){var seen={},out=[];w.ex.forEach(function(x){var c=catName(LIBK[x.k].cat);if(!seen[c]){seen[c]=1;out.push(c);}});return out.join('＋')||'自選';}
 function renderWorkout(){
-  var w=st.w, pl=PLAN[st.me][w.place][w.plan], done=0,total=0;
-  var h='<div class="top"><div class="patch mono">'+w.plan+'</div><div><h1>'+esc(pl.t)+'</h1><small>'+(w.place==='home'?'🏠 在家版':'🏢 局裡版')+'・每組做完按 ✓ 會自動計時休息</small></div></div>';
+  var w=st.w, done=0,total=0;
+  var h='<div class="top"><div class="patch">💪</div><div><h1>'+esc(sessionLabel(w))+'</h1><small>'+(w.place==='home'?'🏠 在家版':'🏢 局裡版')+'・每組做完按 ✓ 會自動計時休息</small></div></div>';
+  if(!w.ex.length)h+='<div class="card muted">這堂還沒有動作，按下面「＋加動作」。</div>';
   w.ex.forEach(function(x,i){
-    var e=exDef(x.k), unit=e.t==='sec'?'秒':(e.t==='bw'?'下':'下');
-    h+='<div class="card ex"><div class="hd"><div class="no mono">'+(i+1)+'</div><div style="flex:1"><div class="nm">'+esc(e.n)+'</div><div class="en">'+esc(e.en)+'</div><div class="pr">'+e.sets+' 組 × '+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+' '+unit+'・休息 '+(e.rest>=60?(e.rest/60)+' 分':e.rest+' 秒')+'</div></div></div>'+
+    var e=LIBK[x.k], unit=e.t==='sec'?'秒':'下';
+    h+='<div class="card ex"><div class="hd"><div class="no mono">'+(i+1)+'</div><div style="flex:1"><div class="nm">'+esc(e.n)+' <span class="eq">'+catName(e.cat)+'・'+EQ[e.eq]+'</span></div><div class="en">'+esc(e.en)+'</div><div class="pr">建議 '+e.sets+' 組 × '+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+' '+unit+'・休息 '+(e.rest>=60?(e.rest/60)+' 分':e.rest+' 秒')+'</div></div><button class="x" onclick="removeEx('+i+')">✕</button></div>'+
     '<div class="tip">'+esc(e.tip)+'</div><div class="alt">替代：'+esc(e.alt)+'　<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" onclick="openExt(this.href);return false;">▶ 示範影片</a></div>'+
     '<div class="sug">💡 '+esc(x.why)+'</div>';
     x.sets.forEach(function(s,j){total++;if(s.done)done++;
       h+='<div class="set"><span class="sn">第'+(j+1)+'組</span>'+
-      (e.t==='w'||e.t==='kb'?'<input type="number" inputmode="decimal" value="'+esc(s.w)+'" onchange="setV('+i+','+j+',\'w\',this.value)"><em>kg</em>':'')+
+      (hasW(e)?'<input type="number" inputmode="decimal" value="'+esc(s.w)+'" onchange="setV('+i+','+j+',\'w\',this.value)"><em>kg</em>':'')+
       '<input type="number" inputmode="numeric" value="'+esc(s.reps)+'" onchange="setV('+i+','+j+',\'reps\',this.value)"><em>'+unit+'</em>'+
       '<button class="chk'+(s.done?' on':'')+'" onclick="tick('+i+','+j+')">✓</button></div>';});
-    h+='</div>';
+    h+='<button class="mini" onclick="addSet('+i+')">＋多一組</button></div>';
   });
-  h+='<button class="btn ghost" onclick="quitW()">放棄這堂（不記錄）</button>';
+  h+='<button class="btn ghost" onclick="openAdd()">＋加動作</button><button class="btn ghost" style="margin-top:8px;border-color:var(--rd);color:var(--rd)" onclick="quitW()">放棄這堂（不記錄）</button>';
   h+='<div class="foot"><button class="btn" id="fin" onclick="finish()">完成訓練（'+done+'/'+total+' 組）</button></div>';
   $('app').innerHTML=h;
 }
 function setV(i,j,f,v){st.w.ex[i].sets[j][f]=v;saveW();}
 function tick(i,j){
   var s=st.w.ex[i].sets[j]; s.done=!s.done; saveW();
-  var y=window.scrollY; renderWorkout(); window.scrollTo(0,y);
-  if(s.done){var e=exDef(st.w.ex[i].k);startRest(e.rest,e.n+'・第'+(j+1)+'組完成');}
+  keepScroll(renderWorkout);
+  if(s.done){var e=LIBK[st.w.ex[i].k];startRest(e.rest,e.n+'・第'+(j+1)+'組完成');}
 }
-function quitW(){if(!confirm('確定放棄這堂？做過的組數不會記錄。'))return;st.w=null;ls('gym_wip_'+st.me,null);stopRest();render();}
+function quitW(){if(!confirm('確定放棄這堂？做過的組數不會記錄。'))return;st.w=null;ls('gym_wip2_'+st.me,null);stopRest();render();window.scrollTo(0,0);}
 function openExt(u){try{if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank');}
 
 // ====== 休息計時 ======
@@ -251,16 +323,15 @@ function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)()
 // ====== 完成 ======
 function finish(){
   var w=st.w, sets=[];
-  w.ex.forEach(function(x){var e=exDef(x.k);x.sets.forEach(function(s,j){if(s.done)sets.push({k:x.k,n:e.n,set:j+1,w:(e.t==='w'||e.t==='kb')?(+s.w||0):'',reps:+s.reps||0,t:e.t});});});
+  w.ex.forEach(function(x){var e=LIBK[x.k];x.sets.forEach(function(s,j){if(s.done)sets.push({k:x.k,n:e.n,set:j+1,w:hasW(e)?(+s.w||0):'',reps:+s.reps||0,t:e.t});});});
   if(!sets.length){toast('還沒有勾任何一組');return;}
   var b=$('fin');b.disabled=true;b.textContent='儲存中…';
   var min=Math.max(1,Math.round((Date.now()-w.start)/60000));
-  var pl=PLAN[st.me][w.place][w.plan];
-  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:w.plan,title:pl.t,minutes:min,sets:sets}).then(function(res){
-    st.w=null;ls('gym_wip_'+st.me,null);stopRest();
+  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:sessionLabel(w),minutes:min,sets:sets}).then(function(res){
+    st.w=null;ls('gym_wip2_'+st.me,null);stopRest();
     return shareToGroup(res).then(function(sent){
       if(!sent)return api({act:'notify',sid:res.sid}).catch(function(){});
-    }).then(function(){toast('💪 已完成打卡並回報到群組',3000);return load();});
+    }).then(function(){toast('💪 已完成打卡並回報到群組',3000);window.scrollTo(0,0);return load();});
   }).catch(function(e){b.disabled=false;b.textContent='完成訓練（重試）';toast('儲存失敗：'+e.message,4000);});
 }
 function shareToGroup(res){
@@ -274,8 +345,8 @@ function demoApi(b){
   if(b.act!=='state')return{ok:1,sid:b.sid||'x',flex:{type:'text',text:'demo'}};
   var t=new Date(),ymd=function(d){return d.toISOString().slice(0,10);},mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
   var week=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);week.push({date:ymd(d),done:i===0});}
-  var p=function(w,f,g,k,pt){return{weight:w,fat:f,goal:g,kcal:860,kcalTarget:k,protein:52,proteinTarget:pt,week:week,lastPlan:'A',last:{rdl:{w:30,sets:[{reps:10},{reps:10},{reps:10}]}},recent:[{date:ymd(mon),place:'gym',plan:'A',summary:'深蹲 20kg×8、臥推 20kg×8…'}]};};
-  return{me:'owner',today:ymd(t),owner:p(74.2,24.1,70,1850,120),family:p(64.8,'',60,1350,95)};
+  var p=function(w,f,g,k,pt){return{weight:w,fat:f,goal:g,kcal:860,kcalTarget:k,protein:52,proteinTarget:pt,week:week,last:{bp:{date:ymd(mon),w:40,sets:[{w:40,reps:8},{w:40,reps:8},{w:40,reps:8}]}},recent:[{date:ymd(mon),place:'gym',plan:'胸＋背',summary:'槓鈴臥推 40kg×8、滑輪下拉 30kg×12…'}]};};
+  return{me:'owner',today:ymd(t),owner:p(73.6,22,70,1850,120),family:p(64.8,'',60,1350,95)};
 }
 boot();
 </script>
