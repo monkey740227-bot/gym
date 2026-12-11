@@ -78,6 +78,8 @@ background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,tr
 .ex .x{flex:none;background:transparent;border:0;color:var(--mu);font-size:18px;padding:0 4px}
 .mini{margin-top:8px;background:transparent;border:1px dashed #4a4f3a;color:var(--mu);border-radius:8px;padding:6px 10px;font:700 12px 'Noto Sans TC'}
 .btn+.btn{margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal .box{width:100%;max-width:520px;background:var(--pn);border-top:2px dashed var(--am);border-radius:14px 14px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -325,9 +327,23 @@ function finish(){
   var w=st.w, sets=[];
   w.ex.forEach(function(x){var e=LIBK[x.k];x.sets.forEach(function(s,j){if(s.done)sets.push({k:x.k,n:e.n,set:j+1,w:hasW(e)?(+s.w||0):'',reps:+s.reps||0,t:e.t});});});
   if(!sets.length){toast('還沒有勾任何一組');return;}
+  var min=Math.max(1,Math.min(180,Math.round((Date.now()-w.start)/60000)));
+  st.pending=sets;
+  var m=document.createElement('div');m.className='modal';m.id='modal';
+  m.innerHTML='<div class="box"><h3 style="margin:0 0 6px;color:var(--kh)">完成訓練</h3><div class="muted">共 '+sets.length+' 組。訓練時間（分鐘，可以改）：</div>'+
+   '<input id="fmin" type="number" inputmode="numeric" value="'+min+'" style="width:100%;margin:8px 0 14px;background:var(--pn2);border:1px solid #4a4f3a;color:var(--tx);border-radius:8px;padding:10px;font:700 18px \'Noto Sans TC\';text-align:center">'+
+   '<div style="font-weight:700;margin-bottom:8px">這次有戴手錶嗎？</div>'+
+   '<button class="btn" onclick="doSave(true)">⌚ 有戴錶（消耗以手錶為準）</button>'+
+   '<button class="btn ghost" onclick="doSave(false)">沒戴錶（用時間估算消耗）</button>'+
+   '<button class="mini" style="width:100%" onclick="closeModal()">還沒練完，返回</button></div>';
+  document.body.appendChild(m);
+}
+function closeModal(){var m=$('modal');if(m)m.parentNode.removeChild(m);}
+function doSave(watch){
+  var w=st.w, sets=st.pending, min=Math.max(1,Math.min(240,Math.round(+$('fmin').value||1)));
+  closeModal();
   var b=$('fin');b.disabled=true;b.textContent='儲存中…';
-  var min=Math.max(1,Math.round((Date.now()-w.start)/60000));
-  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:sessionLabel(w),minutes:min,sets:sets}).then(function(res){
+  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:sessionLabel(w),minutes:min,watch:watch,sets:sets}).then(function(res){
     st.w=null;ls('gym_wip2_'+st.me,null);stopRest();
     return shareToGroup(res).then(function(sent){
       if(!sent)return api({act:'notify',sid:res.sid}).catch(function(){});
