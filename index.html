@@ -1,368 +1,673 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>戰術體能</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%234b5320'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23cdbd8b'%3E★%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<style>
-:root{--bg:#15170f;--pn:#22261b;--pn2:#2c3123;--od:#4b5320;--kh:#cdbd8b;--tx:#ece6d2;--mu:#9a967f;--am:#e8a33c;--ok:#8fbf4f;--rd:#d0573f}
+<script>try{var _t=JSON.parse(localStorage.getItem('gym_theme')||'"dark"');document.documentElement.setAttribute('data-theme',_t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):_t);}catch(e){}</script>
+<style>:root{--bg:#15170f;--pn:#22261b;--pn2:#2c3123;--ln:#454a36;--od:#4b5320;--odt:#d9cc9e;--kh:#cdbd8b;--tx:#ece6d2;--sf:#c9c4ae;--mu:#a5a18a;--am:#e8a33c;--amt:#15170f;--ok:#8fbf4f;--okt:#15170f;--rd:#e5785f;--bar:#0e100a;--sh:rgba(0,0,0,.65);--tex:rgba(255,255,255,.015);--b0:#3a3f30;--b1:#5a604b;--mp:#e2622f;--ms:#f3bd80}
+html[data-theme=light]{--bg:#ece5d1;--pn:#fbf7ea;--pn2:#eee7d3;--ln:#cbc3a8;--od:#4b5320;--odt:#f3ead0;--kh:#4b5320;--tx:#23261a;--sf:#45462f;--mu:#646149;--am:#a95f08;--amt:#fffaf0;--ok:#4a7a1c;--okt:#fff;--rd:#b03a22;--bar:#f7f1df;--sh:rgba(40,38,25,.5);--tex:rgba(75,83,32,.035);--b0:#d3cbb3;--b1:#b9b196;--mp:#b8390f;--ms:#f2a567}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans TC',system-ui,sans-serif;padding:0 0 90px;
-background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px)}
-.wrap{max-width:520px;margin:0 auto;padding:12px 14px}
-.mono{font-family:'Black Ops One','Noto Sans TC',sans-serif;letter-spacing:.5px}
-.top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
-.patch{flex:none;width:52px;height:52px;border-radius:50%;background:var(--od);border:2px dashed var(--kh);outline:3px solid var(--od);display:grid;place-items:center;font-size:22px;color:var(--kh)}
-.top h1{margin:0;font-size:18px;font-weight:900;color:var(--kh)}
-.top small{color:var(--mu);font-size:12px}
-.tabs{display:flex;gap:6px;margin:4px 0 12px}
-.tab{flex:1;padding:9px 0;text-align:center;border:1.5px solid var(--od);border-radius:8px;color:var(--mu);font-weight:700;font-size:14px;background:transparent}
-.tab.on{background:var(--od);color:var(--kh);border-color:var(--kh)}
-.card{background:var(--pn);border:1.5px dashed #4a4f3a;border-radius:12px;padding:14px;margin-bottom:12px;position:relative}
-.card h3{margin:0 0 10px;font-size:13px;color:var(--kh);letter-spacing:1px;display:flex;align-items:center;gap:6px}
-.card h3:before{content:'';width:4px;height:14px;background:var(--am);border-radius:2px}
-.big{font-size:26px;font-weight:900}
-.row{display:flex;gap:8px}
-.stat{flex:1;background:var(--pn2);border-radius:10px;padding:10px 8px;text-align:center}
-.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mu)}
-.bar{height:6px;background:#3a3f2e;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--am)}
-.week{display:flex;justify-content:space-between;margin-top:4px}
-.day{text-align:center;font-size:11px;color:var(--mu);width:13%}
-.dot{width:34px;height:34px;margin:4px auto 0;border-radius:50%;border:1.5px solid #4a4f3a;display:grid;place-items:center;font-weight:700;color:var(--tx);font-size:13px}
-.dot.done{background:var(--ok);border-color:var(--ok);color:#15170f}
-.dot.today{border:2px solid var(--am)}
-.seg{display:flex;background:var(--pn2);border-radius:10px;padding:3px;margin-bottom:10px}
-.seg button{flex:1;border:0;background:transparent;color:var(--mu);padding:8px;border-radius:8px;font:700 14px 'Noto Sans TC';}
-.seg button.on{background:var(--kh);color:#15170f}
-.next .lbl{color:var(--am);font-size:12px;font-weight:700}
-.next .ttl{font-size:28px;font-weight:900;margin:4px 0}
-.next ul{margin:8px 0 12px;padding-left:18px;color:var(--mu);font-size:13px;line-height:1.7}
-.next .wm{position:absolute;right:10px;top:-6px;font-size:96px;color:rgba(205,189,139,.08)}
-.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font:900 16px 'Noto Sans TC';background:var(--am);color:#15170f}
-.btn.ghost{background:transparent;border:1.5px solid var(--kh);color:var(--kh)}
-.btn:disabled{opacity:.5}
-.ex .hd{display:flex;gap:10px;align-items:flex-start}
-.ex .no{flex:none;width:30px;height:30px;border-radius:6px;background:var(--od);color:var(--kh);display:grid;place-items:center;font-weight:900}
-.ex .nm{font-size:17px;font-weight:900}.ex .en{font-size:11px;color:var(--mu)}
-.ex .pr{color:var(--am);font-size:13px;font-weight:700;margin-top:2px}
-.ex .tip{font-size:13px;color:#c9c4ae;line-height:1.6;margin:8px 0 4px}
-.ex .alt{font-size:12px;color:var(--mu)}
-.ex a{color:var(--kh);font-size:12px}
-.set{display:flex;align-items:center;gap:6px;margin-top:8px}
-.set .sn{width:42px;font-size:12px;color:var(--mu)}
-.set input{width:0;flex:1;min-width:0;background:var(--pn2);border:1px solid #4a4f3a;color:var(--tx);border-radius:8px;padding:9px 6px;font:700 16px 'Noto Sans TC';text-align:center}
-.set em{font-style:normal;font-size:12px;color:var(--mu)}
-.chk{flex:none;width:44px;height:40px;border-radius:8px;border:1.5px solid var(--od);background:transparent;color:var(--mu);font-size:18px}
-.chk.on{background:var(--ok);border-color:var(--ok);color:#15170f}
-.sug{font-size:12px;color:var(--ok);margin-top:6px}
-.timer{position:fixed;left:0;right:0;bottom:0;background:#0e100a;border-top:2px dashed var(--am);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;z-index:9}
-.timer.on{display:flex}.timer .t{font-size:34px;color:var(--am)}.timer .x{flex:1;font-size:13px;color:var(--mu)}
-.timer button{background:var(--pn2);color:var(--tx);border:0;border-radius:8px;padding:10px 12px;font:700 13px 'Noto Sans TC'}
-.foot{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
-.foot .btn{max-width:492px;margin:0 auto}
-.hist{font-size:13px;color:#c9c4ae;line-height:1.7}
-.muted{color:var(--mu);font-size:12px}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--kh);color:#15170f;padding:10px 16px;border-radius:10px;font-weight:700;z-index:20;display:none}
-.center{text-align:center;padding:60px 20px;color:var(--mu)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1.5px solid var(--od);background:transparent;color:var(--tx);border-radius:18px;padding:7px 14px;font:700 14px 'Noto Sans TC'}
-.chip.on{background:var(--od);border-color:var(--kh);color:var(--kh)}.chip b{color:var(--am)}
-.pick{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed #3a3f2e;cursor:pointer}
-.pick .pk{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--od);display:grid;place-items:center;color:var(--mu);font-weight:900}
-.pick.on .pk{background:var(--ok);border-color:var(--ok);color:#15170f}
-.pick .pn{font-weight:700;font-size:15px}.pick .ps{font-size:12px;color:var(--mu);margin-top:2px}
-.eq{font-size:11px;font-weight:700;color:var(--kh);border:1px solid #4a4f3a;border-radius:4px;padding:0 4px;vertical-align:2px}
-.ex .x{flex:none;background:transparent;border:0;color:var(--mu);font-size:18px;padding:0 4px}
-.mini{margin-top:8px;background:transparent;border:1px dashed #4a4f3a;color:var(--mu);border-radius:8px;padding:6px 10px;font:700 12px 'Noto Sans TC'}
-.btn+.btn{margin-top:8px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:30;display:flex;align-items:flex-end;justify-content:center}
-.modal .box{width:100%;max-width:520px;background:var(--pn);border-top:2px dashed var(--am);border-radius:14px 14px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 'Noto Sans TC',system-ui,sans-serif;padding-bottom:170px;background-image:repeating-linear-gradient(45deg,var(--tex) 0 2px,transparent 2px 6px)}
+button,input,select{font-family:inherit;color:inherit}[data-a]{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.wrap{max-width:540px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.mono{font-family:'Black Ops One','Noto Sans TC',sans-serif;letter-spacing:.5px;font-weight:400}
+.top{display:flex;align-items:center;gap:10px;padding:4px 0 12px}.top>div:nth-child(2){flex:1;min-width:0}
+.patch{flex:none;width:48px;height:48px;border-radius:50%;background:var(--od);border:2px dashed #cdbd8b;outline:3px solid var(--od);display:grid;place-items:center;font-size:20px;color:#cdbd8b}
+.top h1{margin:0;font-size:18px;font-weight:900;color:var(--kh);line-height:1.3}.top small{color:var(--mu);font-size:12px}
+.tabs,.seg{display:flex;background:var(--pn2);border-radius:10px;padding:3px;margin-bottom:12px}
+.tabs button,.seg button{flex:1;border:0;background:transparent;color:var(--mu);min-height:40px;padding:6px;border-radius:8px;font-weight:700;font-size:14px}
+.tabs .on,.seg .on{background:var(--od);color:var(--odt)}
+.card{background:var(--pn);border:1.5px dashed var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--kh);letter-spacing:.5px;display:flex;align-items:center;gap:7px}.card h3:before{content:'';width:4px;height:14px;background:var(--am);border-radius:2px}
+.card h3 .r{margin-left:auto;font-size:12px;color:var(--mu);font-weight:500;letter-spacing:0}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.stat{background:var(--pn2);border-radius:10px;padding:9px 8px;text-align:center}.stat b{display:block;font-size:20px;line-height:1.3}.stat span{font-size:12px;color:var(--mu)}.stat.l{text-align:left;padding-left:11px}.stat small{font-size:12px;color:var(--mu)}
+.bar{height:6px;background:var(--ln);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--am)}.bar i.g{background:var(--ok)}
+.week{display:flex;justify-content:space-between}.day{text-align:center;font-size:12px;color:var(--mu)}
+.dot{width:34px;height:34px;margin:4px auto 0;border-radius:50%;border:1.5px solid var(--ln);display:grid;place-items:center;font-weight:700;color:var(--tx);font-size:13px}.dot.done{background:var(--ok);border-color:var(--ok);color:var(--okt)}.dot.today{box-shadow:0 0 0 2px var(--am)}
+.btn{display:block;width:100%;min-height:48px;border:0;border-radius:10px;padding:12px;font-weight:900;font-size:16px;background:var(--am);color:var(--amt)}.btn+.btn{margin-top:8px}
+.btn.gh{background:transparent;border:1.5px solid var(--kh);color:var(--kh)}.btn.rd{background:transparent;border:1.5px solid var(--rd);color:var(--rd)}.btn:disabled{opacity:.45}
+.row .btn+.btn{margin-top:0}
+.mini{min-height:36px;background:transparent;border:1px solid var(--ln);color:var(--sf);border-radius:8px;padding:6px 11px;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}.mini.on{background:var(--od);color:var(--odt);border-color:var(--od)}
+.minis{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok)}
+.sr{position:relative;margin-bottom:10px}.sr input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var(--pn);padding:8px 42px 8px 14px;font-size:16px;font-weight:500}.sr button{position:absolute;right:2px;top:2px;width:42px;height:42px;border:0;background:none;color:var(--mu);font-size:17px}
+.hs{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:1px 14px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;border:1.5px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:19px;padding:5px 14px;font-weight:700;font-size:14px}.chip.on{background:var(--od);border-color:var(--od);color:var(--odt)}.chip.s{min-height:34px;font-size:13px;padding:3px 12px}
+.ghd{font-size:13px;font-weight:900;color:var(--kh);margin:16px 0 4px;display:flex;justify-content:space-between}.ghd span{color:var(--mu);font-weight:500}
+.it{display:flex;align-items:center;border-bottom:1px solid var(--ln);min-height:62px}.it .m{flex:1;min-width:0;padding:9px 4px 9px 0;background:none;border:0;text-align:left}.it .n{font-weight:700;font-size:15px;display:block}.it .s{font-size:12px;color:var(--mu);display:block}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--kh);border:1px solid var(--ln);border-radius:4px;padding:0 5px;vertical-align:1px;white-space:nowrap}
+.ic{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mu);font-size:21px;line-height:1;padding:0}.ic.st{color:var(--am)}
+.add{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--kh);background:transparent;color:var(--kh);font-size:20px;font-weight:900;padding:0;line-height:1}.add.on{background:var(--ok);border-color:var(--ok);color:var(--okt);font-size:17px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:8}
+.nav button{flex:1;max-width:108px;height:56px;border:0;background:none;color:var(--mu);font-size:11px;font-weight:700;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nav .on{color:var(--am)}
+.dock{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}.dock>*{pointer-events:auto;max-width:540px;margin:0 auto}
+.foot{padding:12px 14px 10px;background:linear-gradient(transparent,var(--bg) 34%)}
+.timer{display:none;background:var(--bar);border-top:2px dashed var(--am);padding:8px 14px;align-items:center;gap:8px}.timer.on{display:flex}.timer .t{font-size:30px;color:var(--am);min-width:78px}.timer .x{flex:1;font-size:12px;color:var(--mu);min-width:0;line-height:1.35}.timer button{min-height:42px;background:var(--pn2);border:0;border-radius:8px;padding:6px 11px;font-weight:700;font-size:13px}
+.ex .hd{display:flex;gap:10px;align-items:flex-start}.ex .no{flex:none;width:30px;height:30px;border-radius:6px;background:var(--od);color:#e4d8ad;display:grid;place-items:center}.ex.dn .no{background:var(--ok);color:var(--okt)}
+.ex .nm{font-size:17px;font-weight:900;background:none;border:0;padding:0;text-align:left;line-height:1.35}.ex .pr{color:var(--am);font-size:13px;font-weight:700;margin-top:2px}.ex .tip{font-size:14px;color:var(--sf);line-height:1.6;margin:8px 0 4px}.sug{font-size:13px;color:var(--ok);margin-top:6px}
+.set{display:flex;align-items:center;gap:6px;margin-top:8px}.set .sn{width:44px;font-size:12px;color:var(--mu)}.set input{width:0;flex:1;min-width:0;height:44px;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:4px;font-weight:700;font-size:17px;text-align:center}.set em{font-style:normal;font-size:12px;color:var(--mu)}
+.chk{flex:none;width:48px;height:44px;border-radius:8px;border:1.5px solid var(--kh);background:transparent;color:var(--mu);font-size:18px}.chk.on{background:var(--ok);border-color:var(--ok);color:var(--okt)}
+.ov{position:fixed;inset:0;background:var(--sh);z-index:30;display:flex;align-items:flex-end;justify-content:center}.box{width:100%;max-width:540px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--pn);border-top:2px dashed var(--am);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.box h2{margin:0 0 6px;font-size:19px;font-weight:900;color:var(--kh);line-height:1.35}
+.sheet{padding:0;display:flex;flex-direction:column;height:92vh;height:92dvh;overflow:hidden}.sheet .sh{display:flex;align-items:flex-start;gap:6px;padding:14px 6px 8px 16px;border-bottom:1px solid var(--ln)}.sheet .sh>div{flex:1;min-width:0}.sheet .sb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 20px}.sheet .sf{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}.sheet .sf .btn+.btn{margin:0}
+.body{display:block;width:100%;max-width:330px;margin:0 auto}.bs{fill:var(--b0)}.bm{fill:var(--b1)}.bp{fill:var(--mp)}.b2{fill:var(--ms)}.body text{fill:var(--mu);font-size:12px;text-anchor:middle}.body.tap path[data-m]{cursor:pointer}
+.lg{font-size:14px;margin:8px 0 14px;display:grid;gap:5px}.lg div{display:flex;gap:8px;align-items:baseline}.lg i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--mp)}.lg i.b{background:var(--ms)}.lg b{flex:none}
+.stp{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}.stp b{flex:none;width:44px;height:26px;border-radius:5px;background:var(--od);color:#e4d8ad;font-size:13px;display:grid;place-items:center}.stp p{margin:0;font-size:15px;line-height:1.7}
+.sec{font-size:14px;font-weight:900;color:var(--kh);margin:18px 0 6px}
+.er{padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px;line-height:1.6}.er div:first-child{color:var(--rd)}.er div:last-child{color:var(--ok)}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--od);color:#f3ead0;border:1px solid #cdbd8b;padding:10px 16px;border-radius:10px;font-weight:700;z-index:50;display:none;max-width:90vw;text-align:center}
+.center{text-align:center;padding:70px 20px;color:var(--mu)}
+.in{width:100%;min-height:48px;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;font-weight:700;font-size:17px}
+.pl{padding:12px 0;border-bottom:1px solid var(--ln)}.pl:last-child{border-bottom:0;padding-bottom:0}.pl .n{font-weight:900;font-size:16px}
+.stpr{display:inline-flex;align-items:center;background:var(--pn2);border-radius:8px}.stpr button{width:38px;height:38px;border:0;background:none;font-size:19px;font-weight:900;color:var(--kh);padding:0}.stpr span{min-width:46px;text-align:center;font-size:13px;font-weight:700}
+.hd2{display:flex;width:100%;border:0;background:none;text-align:left;padding:11px 0;gap:10px;align-items:center;border-bottom:1px solid var(--ln)}.hd2 .d{flex:none;width:46px;text-align:center;color:var(--am);font-size:17px;line-height:1.15}.hd2 .d small{display:block;font:500 11px 'Noto Sans TC',sans-serif;color:var(--mu)}
+.dt{padding:8px 0 12px 12px;border-bottom:1px solid var(--ln);font-size:14px;line-height:1.7}
+.ch{width:100%;display:block;touch-action:pan-y}.ch .g{stroke:var(--ln);stroke-width:1}.ch .l{fill:none;stroke:var(--am);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ch .p{fill:var(--am);stroke:var(--pn);stroke-width:2}.ch text{fill:var(--mu);font-size:11px}.ch .v{fill:var(--tx);font-size:13px;font-weight:700}.ch .x{stroke:var(--mu);stroke-width:1;stroke-dasharray:3 3}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color:var(--mu);text-align:left;font-weight:500}td,th{padding:7px 4px;border-bottom:1px solid var(--ln)}td:not(:first-child),th:not(:first-child){text-align:right}
+.sw{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--ln);padding:12px 0;text-align:left;font-size:15px}.sw>span{flex:1}.sw i{flex:none;width:48px;height:28px;border-radius:14px;background:var(--ln);position:relative}.sw i:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.sw.on i{background:var(--ok)}.sw.on i:after{left:23px}
+.play{text-align:center}.play .t{font-size:84px;color:var(--am);line-height:1.15}.play .n{font-size:24px;font-weight:900}.play p{font-size:16px;line-height:1.7;text-align:left}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--ln)}.dots i.on{background:var(--am)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><div class="center">載入中…</div></div>
-<div class="timer" id="timer"><div class="t mono" id="tt">00</div><div class="x" id="tx">組間休息</div><button onclick="addRest(30)">+30秒</button><button onclick="stopRest()">跳過</button></div>
-<div class="toast" id="toast"></div>
-<script>
+<div class="dock"><div id="foot"></div><div class="timer" id="timer"><div class="t mono" id="tt">0:00</div><div class="x" id="tx"></div><button data-a="rest" data-v="30">+30秒</button><button data-a="restStop">跳過</button></div></div>
+<nav class="nav" id="nav"></nav>
+<div id="ov"></div><div class="toast" id="toast" role="status"></div>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>// ====== 肌群圖：自繪 SVG。座標是「離身體中線的距離, 高度」，只畫右半邊再鏡射 ======
+var MUS={chest:'胸大肌',uchest:'上胸',fdelt:'前三角肌',sdelt:'側三角肌',rdelt:'後三角肌',rc:'旋轉肌群',biceps:'二頭肌',tri:'三頭肌',forearm:'前臂',trap:'斜方肌',rhom:'中背（菱形肌）',lat:'背闊肌',erec:'下背（豎脊肌）',serr:'前鋸肌',abs:'腹直肌',obl:'腹斜肌',hipf:'髖屈肌',quad:'股四頭肌',add:'大腿內側',tib:'脛前肌',glute:'臀大肌',gmed:'臀中肌',ham:'腿後肌群',calf:'小腿'};
+var BODY=(function(){
+  var skin=[[-1.5,46],[9,46],[10,60],[24,68],[41,73],[51,84],[54,102],[56,122],[59,142],[63,160],[64,182],[62,200],[66,214],[65,228],[59,236],[54,228],[54,212],[54,198],[51,180],[47,160],[45,142],[42,122],[38,110],[36,128],[32,146],[29,162],[32,180],[38,200],[41,222],[40,250],[35,278],[31,298],[33,318],[32,340],[25,364],[21,382],[27,394],[24,400],[10,400],[9,388],[10,372],[9,350],[8,326],[10,302],[9,284],[6,256],[3,226],[-1.5,211]];
+  var F={
+    trap:[[[10,58],[24,67],[36,72],[22,73],[8,66]]],
+    uchest:[[[2,78],[14,75],[30,77],[36,82],[26,87],[12,88],[2,90]]],
+    chest:[[[2,92],[12,90],[26,89],[37,85],[38,98],[33,110],[20,116],[7,113],[2,108]]],
+    fdelt:[[[37,75],[44,79],[46,92],[42,104],[39,96],[37,84]]],
+    sdelt:[[[45,79],[51,87],[53,102],[50,112],[46,104],[47,91]]],
+    biceps:[[[42,108],[47,110],[51,122],[52,138],[48,143],[45,132],[42,118]]],
+    forearm:[[[48,147],[54,145],[60,157],[62,178],[60,197],[55,196],[52,178],[48,160]]],
+    serr:[[[33,112],[36,111],[35,126],[30,136],[27,128],[29,118]]],
+    abs:[[[2,119],[13,120],[15,131],[2,131]],[[2,134],[15,134],[15,147],[2,147]],[[2,150],[15,150],[15,164],[2,164]],[[2,167],[14,167],[12,186],[6,200],[2,204]]],
+    obl:[[[18,121],[26,130],[31,141],[28,156],[29,172],[31,182],[20,190],[17,172],[18,146]]],
+    hipf:[[[32,185],[36,196],[30,204],[17,206],[11,201],[20,193]]],
+    quad:[[[36,202],[39,222],[38,248],[33,272],[28,270],[29,240],[32,214]],[[29,208],[30,226],[27,258],[24,282],[19,278],[17,250],[19,222]],[[15,238],[17,262],[18,282],[13,288],[10,274],[11,252]]],
+    add:[[[3,214],[14,208],[18,216],[14,236],[9,254],[6,246],[4,228]]],
+    tib:[[[20,304],[25,306],[27,326],[23,352],[19,366],[18,342],[18,320]]],
+    calf:[[[29,306],[32,320],[31,340],[26,356],[28,330]],[[10,308],[15,308],[16,330],[13,354],[10,344],[9,326]]]
+  };
+  var B={
+    trap:[[[0,52],[8,56],[14,64],[36,73],[26,82],[14,92],[6,118],[0,130]]],
+    rdelt:[[[37,75],[47,81],[52,94],[49,104],[42,96],[32,86]]],
+    rc:[[[28,85],[40,96],[42,104],[32,106],[22,100],[20,93]]],
+    rhom:[[[18,92],[21,102],[24,108],[14,120],[8,120],[13,102]]],
+    lat:[[[25,109],[38,107],[37,124],[32,144],[26,158],[16,168],[7,170],[4,140],[8,124]]],
+    erec:[[[1,134],[5,150],[7,172],[14,172],[17,184],[8,190],[1,196]]],
+    tri:[[[43,102],[50,106],[54,120],[56,140],[51,143],[46,136],[43,120]]],
+    forearm:[[[47,147],[57,144],[62,158],[63,180],[61,197],[55,197],[52,180],[48,162]]],
+    obl:[[[31,150],[30,162],[33,180],[24,180],[19,170],[27,160]]],
+    gmed:[[[34,183],[39,198],[38,206],[26,198],[14,190],[22,184]]],
+    glute:[[[2,196],[12,192],[26,200],[38,209],[39,224],[30,236],[14,238],[3,230]]],
+    ham:[[[38,236],[37,258],[32,282],[29,292],[24,280],[23,258],[25,242]],[[22,243],[21,262],[19,284],[14,294],[11,280],[10,258],[11,242]]],
+    add:[[[4,234],[9,241],[8,258],[6,250]]],
+    calf:[[[21,300],[29,300],[33,318],[31,338],[24,350],[21,332]],[[19,300],[18,330],[17,348],[11,342],[9,322],[11,304]]]
+  };
+  function smooth(p,mir,cx){var n=p.length,s=mir?-1:1,q=p.map(function(a){return[cx+s*a[0],a[1]];}),d='M'+q[0][0]+' '+q[0][1];
+    for(var i=0;i<n;i++){var a=q[(i-1+n)%n],b=q[i],c=q[(i+1)%n],e=q[(i+2)%n],k=.16;
+      d+='C'+[b[0]+(c[0]-a[0])*k,b[1]+(c[1]-a[1])*k,c[0]-(e[0]-b[0])*k,c[1]-(e[1]-b[1])*k,c[0],c[1]].map(function(v){return Math.round(v*10)/10;}).join(' ');}
+    return d+'Z';}
+  function fig(set,cx,pri,sec,tap){
+    var h='<path class="bs" d="'+smooth(skin,0,cx)+smooth(skin,1,cx)+'"/><ellipse class="bs" cx="'+cx+'" cy="28" rx="14" ry="19"/>';
+    Object.keys(set).forEach(function(m){var c=pri.indexOf(m)>=0?'bp':sec.indexOf(m)>=0?'b2':'bm';
+      h+='<path class="'+c+'" data-m="'+m+'"'+(tap?' data-a="mus" data-v="'+m+'"':'')+' d="'+set[m].map(function(p){return smooth(p,0,cx)+smooth(p,1,cx);}).join('')+'"/>';});
+    return h;}
+  return{front:F,back:B,svg:function(pri,sec,cls){
+    var nm=function(a){return a.map(function(m){return MUS[m];}).join('、');};
+    return '<svg class="body '+(cls||'')+'" viewBox="0 0 300 424" role="img" aria-label="主要肌群：'+nm(pri)+(sec.length?'；次要肌群：'+nm(sec):'')+'">'+fig(F,76,pri,sec,cls==='tap')+fig(B,224,pri,sec,cls==='tap')+'<text x="76" y="419">正面</text><text x="224" y="419">背面</text></svg>';}};
+})();
+var RAW="bp|chest|bb|G|2|槓鈴臥推|Bench Press|3,6,8,120,w,20,15,2.5|chest|fdelt,tri|dbp,mcp,pu|躺平後眼睛在槓的正下方，肩胛往後下方收好，雙腳踩穩。先架好安全槓或請人保護。|吸氣讓槓慢慢降到乳頭線附近，手肘和身體約 45 度，再把槓往上推回肩膀正上方。|下放約 2 秒，輕觸胸口不彈震；推到頂手臂打直但肩膀不離椅。|手肘張成 90 度，肩膀不舒服>手肘往身體收到約 45 度;推的時候屁股離椅>腳掌踩實，重量先降一級\nibp|chest|bb|G|2|上斜槓鈴臥推|Incline Bench Press|3,6,8,120,w,20,15,2.5|uchest|fdelt,tri|idbp,mcip,ipu|椅背調到 30 度左右，肩胛夾好，握距比肩膀略寬，安全槓設在胸口高度。|槓降到鎖骨下方的上胸，再沿著稍微往後的弧線推到肩膀上方。|下放 2 秒，前臂保持垂直地面；頂端不聳肩。|椅背太陡變成練肩>角度降回 30 度上下;槓落點太低>想著把槓帶到上胸而不是肚子\ndbp|chest|db|G|1|啞鈴臥推|Dumbbell Bench Press|3,8,12,90,w,12,4,2|chest|fdelt,tri|bp,mcp,dfp|啞鈴先立在大腿上，往後躺時順勢帶到胸口兩側，肩胛夾緊。|手腕在手肘正上方，把啞鈴往上並微微向內推，直到手臂快打直。|下放到上臂略低於椅面就好，感覺胸口被拉開再推。|兩顆啞鈴在頂端互撞>推到相距一個拳頭就停;手腕往後折>握把壓在掌根，拳頭朝天花板\nidbp|chest|db|G|1|上斜啞鈴臥推|Incline DB Press|3,8,12,90,w,10,4,2|uchest|fdelt,tri|ibp,mcip,ipu|椅背調 30 度，坐穩後用大腿把啞鈴頂上肩膀前方。|從上胸兩側往上推，兩手自然往中間靠近。|下放 2–3 秒，手肘低於肩膀一點就回推。|下背拱得很高>肋骨往下收，腳踩實;重量左右晃>減重，先練到路徑穩定\nfly|chest|db|G|2|啞鈴飛鳥|Dumbbell Fly|3,10,12,60,w,6,3,1|chest|fdelt|cfly,pec,bfly|平躺，啞鈴舉在胸口上方，掌心相對，手肘留一點彎度並固定住。|像抱一棵大樹，雙臂往兩側打開，再用胸口的力量合回來。|開到胸口有拉伸感就停，全程手肘角度不變。|手肘越做越彎變成臥推>先換更輕的啞鈴;開得太低肩膀前側痛>上臂到與地面平行即可\ncfly|chest|cb|G|1|滑輪夾胸|Cable Fly|3,12,15,60,w,10,5,2.5|chest|fdelt|fly,pec,bfly|滑輪調到肩膀高度，站在正中間往前跨一步，身體微微前傾。|手肘微彎，雙手沿弧線往胸前合攏，像要把兩手掌根碰在一起。|合攏後停 1 秒擠壓胸口，回程 2–3 秒不讓配重片碰撞。|靠身體往前壓來借力>核心收緊，只有手臂在動;肩膀往前捲>挺胸，肩胛輕輕往後\nmcp|chest|mc|G|1|機械胸推|Machine Chest Press|3,10,12,75,w,25,10,5|chest|fdelt,tri|dbp,bp,pu|調整座椅，讓握把對到胸口中段，背和頭貼好椅背。|呼氣把握把往前推到手臂快打直，再吸氣慢慢收回。|回程約 3 秒，配重片快碰到前就再推出去。|座椅太低變成往上推>升高座椅讓握把在胸口;推到底把手肘鎖死>留一點彎度保持張力\ndip|chest|bw|G|3|雙槓撐體|Dips|3,6,12,90,bw,0,0,0|chest|tri,fdelt|mcdip,bp,pu|雙手撐直在雙槓上，肩膀往下壓離耳朵，雙腳往後勾。|身體微微前傾，屈肘下降到上臂約與地面平行，再用力撐起。|下降 2–3 秒，不要直接掉下去。|降得太深肩膀前側痛>停在上臂平行地面;聳肩撐著>先把肩膀往下壓再開始\npu|chest|bw||1|伏地挺身|Push-up|3,8,15,60,bw,0,0,0|chest|fdelt,tri,abs|kpu,ipu,kfp|雙手比肩膀略寬撐地，從頭到腳拉成一直線，肚子和臀部收緊。|胸口往兩手中間下降，離地約一個拳頭後把地板推開。|下降 2 秒、推起 1 秒，全程身體像一塊木板。|腰往下塌>夾緊臀部，做不到就改跪姿;手肘往外張成 T 字>讓手臂和身體呈箭頭形\nkpu|chest|bw||1|跪姿伏地挺身|Knee Push-up|3,8,15,60,bw,0,0,0|chest|fdelt,tri|ipu,pu,kfp|膝蓋墊軟墊，手撐在胸口兩側的下方，膝蓋到頭保持一直線。|屈肘讓胸口靠近地面，再推回手臂伸直。|下降 3 秒，臀部跟著身體一起上下。|屁股留在後面只有上半身動>先把髖往前推成一直線;頭往下點>眼睛看手前方一點的地板\nkfp|chest|kb||1|壺鈴地板臥推|KB Floor Press|3,10,15,60,w,6,4,0|chest|tri,fdelt|dfp,pu,bpress|仰躺屈膝，兩手護著把壺鈴帶到胸口上方，球體靠在前臂外側。|上臂慢慢放到地板輕觸，再把壺鈴直直推向天花板。兩顆可以左右各一顆。|觸地停半秒不放鬆，推起時手腕保持打直。|手腕被壺鈴壓彎>握把斜放在掌心，拳頭朝上;上臂重重撞地>下放放慢到 3 秒\ndpu|chest|bw||2|下斜伏地挺身|Decline Push-up|3,6,12,60,bw,0,0,0|uchest|fdelt,tri,abs|pu,ibp,pike|腳背或腳尖放在穩固的椅面上，手撐地在肩膀下方，身體拉直。|胸口上緣往地板靠近，再推到手臂伸直。|下降 2–3 秒，腰不下沉。|椅子會滑動>靠牆固定再做;腰塌下去>把腳的高度降低\nifly|chest|db|G|2|上斜啞鈴飛鳥|Incline DB Fly|3,10,12,60,w,5,2,1|uchest|fdelt|cfup,idbp,fly|椅背 30 度，啞鈴舉在上胸正上方，掌心相對。|手肘微彎往兩側打開，再沿同一條弧線合回上胸上方。|打開 3 秒，胸口有拉伸感就回來。|重量太重變成推舉>減到能維持手肘角度;肩膀往耳朵靠>先把肩胛往下收\npec|chest|mc|G|1|蝴蝶機夾胸|Pec Deck|3,12,15,60,w,20,10,5|chest|fdelt|cfly,fly,bfly|座椅調到上臂與地面平行，背貼好椅背，手肘微彎。|用上臂的力量往中間夾，讓兩邊握把在胸前靠近。|合攏停 1 秒，回程放慢，不讓手臂被拉過身體後方太多。|用手掌猛推握把>想著是手肘在往中間靠;肩膀離開椅背>減重並重新夾好肩胛\ncfup|chest|cb|G|2|低位滑輪上夾|Low-to-high Cable Fly|3,12,15,60,w,7.5,2.5,2.5|uchest|fdelt|ifly,idbp,cfly|滑輪放到最低，掌心朝前，往前站一步。|雙手由下往上、往中間帶到下巴前方。|頂端停 1 秒，回程沿原路慢慢放。|身體往後仰借力>前後腳站穩，肋骨收好;手抬過頭>停在下巴高度就好\ncfdn|chest|cb|G|2|高位滑輪下夾|High-to-low Cable Fly|3,12,15,60,w,10,5,2.5|chest|fdelt,serr|cfly,dip,pec|滑輪調到頭頂以上，雙手握把，身體前傾約 15 度。|手肘微彎，把握把往下、往肚臍前方合攏。|底端擠壓 1 秒，回程手不高過肩膀太多。|變成三頭下壓>手肘角度固定不動;一直往前倒>減重，腳步站穩\ncpress|chest|cb|G|2|滑輪站姿胸推|Standing Cable Press|3,10,12,60,w,12.5,5,2.5|chest|tri,fdelt,abs|bpress,mcp,dbp|滑輪在胸口高度，背對機器，前後腳站開，握把在胸口兩側。|像出拳一樣把兩手往前推到伸直，核心繃住不被往後拉。|回程 2–3 秒，手肘回到身體旁就再推。|腰被拉到往後拱>肚子收緊，站姿再低一點;推的高度忽高忽低>盯著前方一點，直線推\nmcip|chest|mc|G|1|機械上斜胸推|Machine Incline Press|3,10,12,75,w,20,7.5,5|uchest|fdelt,tri|idbp,ibp,ipu|座椅調到握把對準上胸，背貼椅背、雙腳踩穩。|往斜上方推出到手臂快打直，再慢慢收回。|回程 3 秒，手肘不高過肩膀。|頭往前伸>後腦貼住椅背;推到聳肩>重量減一格，先壓好肩膀\nsmbp|chest|mc|G|1|史密斯臥推|Smith Machine Bench Press|3,8,12,90,w,20,10,5|chest|tri,fdelt|bp,mcp,dbp|臥推椅對好位置，讓槓垂直落在胸口中段；先設定安全擋。|轉開掛勾，槓直線降到胸口再推起。|下放 2 秒，底部停一下再推。|椅子放太後面，槓壓到脖子方向>先空槓試走一次軌道;忘記安全擋>每次開始前先確認高度\nipu|chest|bw||1|上斜伏地挺身|Incline Push-up|3,8,15,45,bw,0,0,0|chest|tri,fdelt|kpu,pu,bpress|雙手撐在穩固的桌緣或床沿，身體斜斜拉成一直線。|胸口靠近邊緣，再推回手臂伸直。支撐物越高越輕鬆。|下降 2–3 秒，腳跟到頭維持同一直線。|支撐物會滑>先推推看是否牢固，桌子要靠牆;臀部翹高>肚子收緊，把髖往前帶\nwpu|chest|bw||2|寬距伏地挺身|Wide Push-up|3,8,15,60,bw,0,0,0|chest|fdelt,abs|pu,tpu,fly|手掌放在肩寬外約一個手掌的位置，指尖微微朝外。|身體保持一直線往下，胸口接近地面再推起。|下降 2 秒，感受胸口外側被拉開。|手放太寬，手腕和肩膀吃力>往內收到前臂能垂直地面;只做半程>改跪姿也要做完整\ntpu|chest|bw||2|慢速伏地挺身|Tempo Push-up|3,5,10,75,bw,0,0,0|chest|tri,fdelt,abs|pu,wpu,kfp|標準伏地挺身姿勢，手在胸口兩側，全身繃緊。|用 4 秒往下降，離地一個拳頭停 1 秒，再正常速度推起。|心裡默數，每一下的速度都一樣。|最後一段直接掉下去>改成跪姿完成 4 秒;憋氣>下降吸氣、推起吐氣\nbpress|chest|bd||1|彈力帶胸推|Band Chest Press|3,12,20,45,bw,0,0,0|chest|tri,fdelt|cpress,pu,kfp|彈力帶繞過上背（或固定在身後胸口高度），兩手握在胸口兩側。|往前推到手臂伸直，兩手略往中間靠。|回程 3 秒，不讓帶子把手彈回來。|帶子滑到脖子>壓在肩胛骨下緣再開始;身體被往後拉>前後腳站，核心收緊\nbpu|chest|bd||3|彈力帶伏地挺身|Banded Push-up|3,6,12,75,bw,0,0,0|chest|tri,fdelt,abs|tpu,pu,dip|帶子橫過上背，兩端壓在手掌下，擺好伏地挺身姿勢。|正常下降，推起時對抗越來越大的阻力。|頂端完全撐直停 1 秒，再慢慢下降。|帶子鬆脫彈到臉>兩端在手掌繞一圈壓牢;頂端沒推到底>換輕一點的帶子\nbfly|chest|bd||1|彈力帶夾胸|Band Fly|3,12,20,45,bw,0,0,0|chest|fdelt|cfly,fly,bpress|帶子固定在身後胸口高度，兩手各握一端，手肘微彎。|像擁抱一樣往胸前合攏。|合攏停 1 秒，回程數到 3。|固定點不牢>用門扣並確認門關好鎖上;手臂打太直，手肘不舒服>保留一點彎度\ndpo|chest|db|G|2|啞鈴仰臥拉舉|Dumbbell Pullover|3,10,12,60,w,10,4,2|chest,lat|tri,serr|sapd,fly,bsapd|平躺在椅上，雙手托住一顆啞鈴舉在胸口正上方，手肘微彎。|啞鈴往頭頂後方畫弧下放，側胸有拉伸感後再拉回胸口上方。|下放 3 秒，肋骨不往上翹。|腰拱起來換取幅度>縮小範圍，肚子收緊;手肘越彎越多>減重，固定角度\nkpresq|chest|kb||1|壺鈴掌夾推|KB Squeeze Press|3,12,15,45,w,6,4,0|chest|tri,fdelt|kfp,pu,bfly|仰躺屈膝，兩個手掌夾住壺鈴球體放在胸口上方。|手掌用力往中間擠，同時把壺鈴推向天花板。|全程都不放鬆擠壓，下放 3 秒。|手汗讓壺鈴滑動>先擦乾手，高度別離胸口太遠;只推不夾>想著要把壺鈴壓扁\ndfp|chest|db|G|1|啞鈴地板臥推|Dumbbell Floor Press|3,8,12,75,w,12,4,2|chest|tri|dbp,kfp,mcp|仰躺地面屈膝，啞鈴在胸口兩側，上臂與身體約 45 度。|推起到手臂伸直，下放到上臂輕觸地面。|觸地停半秒再推，不靠反彈。|前臂往內外倒>手腕維持在手肘正上方;上臂撞地>最後一段放慢\ndl|back|bb|G|3|槓鈴硬舉|Deadlift|3,5,6,150,w,40,20,5|erec,glute|ham,lat,trap,forearm|kdl,rackpull,rdl|槓在腳掌中間正上方，腳與髖同寬，屈髖握槓，胸口挺起、背打直。|先把槓的空隙拉緊，腳用力推地，槓貼著腿往上直到站直。|下放時先把臀部往後推，槓過膝蓋再彎膝，放回地面重新就位。|一開始臀部先翹起、背圓掉>減重，起拉前先收緊背和腋下;站直後往後仰>站直夾臀就好\nbbrow|back|bb|G|2|槓鈴划船|Barbell Row|3,8,10,90,w,30,15,2.5|lat,rhom|rdelt,biceps,erec|tbarrow,dbrow,crow|膝微彎，臀部往後推，上身前傾約 45 度，背打直握槓。|手肘往後上方帶，把槓拉到肚臍附近。|拉到頂停半秒，下放 2 秒，上身角度不變。|越拉身體越直>減重，或改有胸靠的划船;用手腕勾槓>想著手肘往口袋方向走\nlpd|back|cb|G|1|滑輪下拉|Lat Pulldown|3,10,12,90,w,30,15,2.5|lat|biceps,rhom,rdelt|pullup,cgpd,bpd|大腿墊壓好，握距比肩膀略寬，挺胸稍微後傾。|先把肩膀往下沉，再用手肘往下帶，把槓拉到鎖骨下方。|回程 2–3 秒，讓手臂伸直、背部拉開。|身體大幅後仰借力>減重，上身幾乎不動;拉到脖子後面>一律拉到胸前\ncrow|back|cb|G|1|滑輪坐姿划船|Seated Cable Row|3,10,12,90,w,25,15,2.5|rhom,lat|rdelt,biceps|mcrow,csrow,brow|坐直、膝微彎，雙腳踩踏板，手臂伸直讓肩胛先放開。|肩胛往後夾，接著把握把拉到肚子前，手肘貼近身體。|停 1 秒，回程慢慢讓肩胛往前滑。|上身前後搖晃>坐直固定，只讓手臂和肩胛動;聳肩拉>先把肩膀壓低\npullup|back|bw|G|3|引體向上|Pull-up|3,3,8,120,bw,0,0,0|lat|biceps,rhom,forearm|apu,lpd,negpu|正手握槓，比肩膀略寬，懸掛時肚子收緊、雙腳微微在前。|肩膀先往下沉，手肘往肋骨方向拉，直到下巴過槓。|下放 2–3 秒到手臂伸直，不晃動。|踢腿借力>改做輔助或離心版本;只做上半程>寧可次數少，每下都放到底\ndbrow|back|db|G|1|啞鈴單手划船|One-arm DB Row|3,10,12,60,w,14,6,2|lat,rhom|rdelt,biceps|krow,csrow,carow|同側手和膝撐在椅上，另一腳踩地，背像桌面一樣平。|手肘沿著身體往後上方帶，把啞鈴拉到腰側。|頂端停 1 秒，下放時讓肩胛自然往下滑開。|身體跟著轉開>肚子收緊，胸口一直朝地板;往胸口拉變成練手臂>改拉向髖部\nsapd|back|cb|G|2|直臂下拉|Straight-arm Pulldown|3,12,15,60,w,15,7.5,2.5|lat|tri,abs|bsapd,dpo,lpd|面向高位滑輪退一步，身體微前傾，手臂接近伸直。|用腋下的力量把槓往下壓到大腿前。|停 1 秒，回程到手與額頭同高就好。|手肘彎曲變成下壓>減重，固定手肘;身體一直往下壓>站穩，只有手臂在畫弧\nkrow|back|kb|U|1|壺鈴單手划船|KB One-arm Row|3,12,15,60,w,6,4,0|lat,rhom|rdelt,biceps|kgrow,brow,dbrow|一手撐在椅面或膝上，背打平，另一手握壺鈴自然下垂。|手肘貼著身體往後帶，壺鈴拉到腰側。|頂端停 2 秒，下放 3 秒，用時間補足重量不夠。|肩膀聳起來>拉之前先把肩膀往屁股方向放;背圓掉>胸口稍微挺起，視線看斜前方地面\nsuperman|back|bw||1|超人式|Superman|3,10,15,45,bw,0,0,0|erec|glute,rdelt|birdog,hyper,ytw|趴在墊上，手往前伸，額頭輕靠地面。|手臂、胸口和大腿同時離地幾公分。|頂端停 2 秒，慢慢放下。|抬太高讓腰不舒服>離地一點點就好，想著身體往兩端延伸;頭往上仰>眼睛看地板\ninvrow|back|bw|G|2|反向划船|Inverted Row|3,6,12,60,bw,0,0,0|rhom,lat|rdelt,biceps|apu,crow,brow|把槓固定在腰部高度，躺在下方握住，身體拉成一直線。|胸口往槓拉近，肩胛往中間夾。|停 1 秒，慢慢放到手臂伸直。腳越往前越難。|屁股掉下去>夾緊臀部，或屈膝降低難度;槓沒固定好>掛勾和卡榫先檢查一次\nkhp|back|kb||2|壺鈴高拉|KB High Pull|3,10,12,60,w,6,4,0|trap,sdelt|glute,ham,rdelt|swing,krow,bupr|雙腳與肩同寬，壺鈴在兩腳間，雙手握把，屈髖預備。|髖部往前伸展，把壺鈴順勢帶到胸口，手肘在手的上方。|下放時順著路徑回到兩腿間，背打直。|只用手臂硬拉>先練壺鈴擺盪找髖部力量;手肘拉得過高肩膀夾痛>停在胸口下緣\ntbarrow|back|mc|G|2|T 槓划船|T-bar Row|3,8,12,90,w,20,10,5|rhom,lat|rdelt,biceps,erec|bbrow,csrow,crow|雙腳踩穩踏板，屈髖讓背打直，握住握把、手臂伸直。|手肘往後拉，把握把帶到胸腹之間。|頂端夾背 1 秒，下放 2 秒。|站太直變成聳肩>臀部往後推，上身再前傾一點;大片槓片卡住幅度>換小片增加行程\ncsrow|back|db|G|1|胸靠啞鈴划船|Chest-supported Row|3,10,12,75,w,10,4,2|rhom|lat,rdelt,biceps|crow,mcrow,dbrow|椅背調 30–45 度，胸口趴在椅背上，雙手持啞鈴自然下垂。|肩胛往後夾，手肘帶著啞鈴往上到身體兩側。|停 1 秒再放，胸口始終貼著椅背。|胸口離開椅背借力>減重;脖子往上抬>下巴微收，看椅背下方\nrackpull|back|bb|G|2|架上硬舉|Rack Pull|3,6,8,120,w,40,20,5|erec,trap|glute,ham,forearm|dl,rdl,hyper|安全槓設在膝蓋附近高度，槓放在架上，屈髖握槓、背打直。|腳推地、髖往前，把槓拉到站直。|慢慢放回架上，每一下都重新收緊再拉。|因為行程短就加太重>先用比硬舉稍重一點的重量;頂端往後仰>站直即停\ncgpd|back|cb|G|1|窄握滑輪下拉|Close-grip Pulldown|3,10,12,75,w,30,15,2.5|lat|biceps,rhom|lpd,ugpd,chin|用 V 型窄握把，坐好壓住大腿，掌心相對。|挺胸，手肘往身體前側下拉，握把到上胸。|底端停 1 秒，回程讓腋下完全拉開。|圓背用全身往下壓>胸口迎向握把;回程直接放掉>數 3 秒再回去\nugpd|back|cb|G|1|反握滑輪下拉|Underhand Pulldown|3,10,12,75,w,27.5,12.5,2.5|lat,biceps|rhom|chin,cgpd,lpd|掌心朝自己，握距與肩同寬，坐穩稍微後傾。|手肘貼近身體往下帶，把槓拉到上胸。|停 1 秒，回程 2–3 秒伸直手臂。|手腕往內捲>手腕保持打直;只有手臂在用力>先沉肩再彎手肘\nchin|back|bw|G|3|反手引體向上|Chin-up|3,3,8,120,bw,0,0,0|lat,biceps|rhom,forearm|ugpd,apu,pullup|掌心朝自己，握距與肩同寬，懸掛時收緊肚子。|胸口往槓的方向靠近，手肘拉到身體兩側。|下放 3 秒到手臂伸直。|手肘內側不舒服>握寬一點或改用滑輪;下巴硬往上伸>用胸口去找槓\napu|back|bd|G|2|彈力帶輔助引體|Band-assisted Pull-up|3,5,10,90,bw,0,0,0|lat|biceps,rhom|lpd,negpu,pullup|長條彈力帶套牢在單槓上，一腳或膝蓋踩進圈內。|沉肩後往上拉到下巴過槓，帶子在底部幫最多。|下放 2–3 秒，不靠彈力往上彈。|上下帶時帶子彈開>用腳踏台進出，一手抓牢帶子;帶子太粗沒感覺>換細一號\nnegpu|back|bw|G|2|離心引體向上|Negative Pull-up|3,3,5,90,bw,0,0,0|lat|biceps,rhom,forearm|apu,lpd,hang|踩在箱子上，直接站到下巴過槓的位置握好。|雙腳離開箱子，用 5 秒慢慢下降到手臂伸直。|每一段速度都一樣，再踩回箱子重來。|前半段停住、後半段掉下來>縮短到 3 秒但保持均速;用跳的上去>箱子墊高到能直接站上去\nhang|back|bw|G|1|單槓懸吊|Dead Hang|3,20,40,60,sec,0,0,0|forearm|lat,trap|scappu,farmer,kfarmer|用踏台握住單槓，握距與肩同寬，大拇指扣好。|雙腳離開踏台，身體自然懸垂。記的是秒數。|保持呼吸，肩膀稍微出力不要完全掛在關節上。|跳上去抓槓拉傷肩膀>一定用踏台;手快鬆了還硬撐>感覺滑手就踩回踏台\nscappu|back|bw|G|1|肩胛引體|Scapular Pull-up|3,6,12,60,bw,0,0,0|lat,trap|rhom,forearm|hang,lpd,negpu|雙手懸吊在單槓上，手臂伸直。|手肘不彎，只把肩膀往下沉，讓身體上升幾公分。|頂端停 2 秒，慢慢放回懸垂。|手肘跟著彎>動作做小一點，只動肩胛;身體晃動>雙腳併攏收緊肚子\nmcrow|back|mc|G|1|機械划船|Machine Row|3,10,12,75,w,25,12.5,5|rhom,lat|rdelt,biceps|crow,csrow,dbrow|調整胸墊，讓手臂伸直剛好握到把手，胸口貼好。|手肘往後拉，肩胛往中間靠。|停 1 秒，回程 3 秒。|胸口離開靠墊>重量減一格;手腕出力過多>放鬆手掌，用手肘帶\ncarow|back|cb|GU|2|單手滑輪划船|One-arm Cable Row|3,10,12,60,w,12.5,7.5,2.5|lat|rhom,biceps,obl|dbrow,crow,krow|滑輪在肚子高度，單手握把，前後腳站穩。|手肘貼著身體往後拉到腰側，軀幹不跟著轉。|停 1 秒，回程讓肩胛往前伸展。|整個身體轉過去>另一手插腰提醒自己固定;肩膀前傾>拉到底時胸口打開\nhyper|back|bw|G|1|背伸展|Back Extension|3,10,15,60,bw,0,0,0|erec|glute,ham|superman,birdog,gm|調整靠墊到髖部下緣，腳跟卡好，雙手抱胸。|從髖部往下彎，再用背和臀把身體抬到一直線。|抬到與腿成一直線就停，下放 3 秒。|往上拱過頭>停在一直線夾臀即可;靠墊太高，髖不能彎>往下調一格\nshrug|back|db|G|1|啞鈴聳肩|Dumbbell Shrug|3,12,15,60,w,16,8,2|trap|forearm|farmer,rackpull,khp|站直，雙手各持啞鈴在身體兩側。|肩膀直直往耳朵方向提起。|頂端停 1–2 秒，慢慢放到底。|肩膀前後繞圈>只做上下直線;手肘彎曲幫忙>手臂保持伸直\nbrow|back|bd||1|彈力帶划船|Band Row|3,12,20,45,bw,0,0,0|rhom,lat|rdelt,biceps|crow,krow,dbrow|坐姿腿伸直，帶子繞過腳掌（或固定在門上），雙手握住、坐直。|肩胛後夾，手肘往後拉到身體兩側。|停 2 秒，回程數到 3。|帶子從腳底滑脫>在腳掌繞一圈並穿鞋;駝背拉>坐在墊子上讓骨盆立起來\nbpd|back|bd||1|彈力帶下拉|Band Pulldown|3,12,20,45,bw,0,0,0|lat|biceps,rhom|lpd,brow,bsapd|帶子固定在門的上緣，面向門跪坐或坐下，雙手往上握。|沉肩後手肘往下往後帶到身體兩側。|停 1 秒，慢慢回到手臂伸直。|門沒關牢>用門扣，選門會往你反方向開的那側;頭往前伸>下巴微收\nbsapd|back|bd||1|彈力帶直臂下拉|Band Straight-arm Pulldown|3,12,20,45,bw,0,0,0|lat|tri,abs|sapd,bpd,krow|帶子固定在高處，退一步讓帶子有張力，手臂伸直在額頭高度。|直臂往下壓到大腿旁。|停 1 秒，回程慢慢放到額頭高度。|身體前後搖>膝微彎，核心繃緊;站太近沒有阻力>再退半步\nytw|back|bw||1|俯臥 YTW|Prone Y-T-W|3,6,10,45,bw,0,0,0|trap,rhom|rdelt,rc|superman,bpa,rsa|趴在墊上，額頭靠地，大拇指朝天花板。|手臂依序擺成 Y、T、W，每個形狀都把手抬離地面。三個形狀算一下。|每個位置停 2 秒，動作小而慢。|用腰把胸口抬高>肚子輕壓地面，只抬手;聳肩>先把肩胛往下放\nkgrow|back|kb||1|壺鈴俯身雙手划船|KB Bent-over Row|3,12,15,60,w,6,4,0|rhom,lat|rdelt,biceps,erec|krow,brow,bbrow|雙手握同一顆壺鈴，屈髖前傾，背打直、膝微彎。|手肘往後拉，壺鈴靠近肚臍。|頂端夾背 2 秒，下放 3 秒。|腰痠得比背快>上身抬高一點或改單手撐椅;膝蓋打直>保持微彎讓重心在腳掌中間\ngm|back|bb|G|3|槓鈴早安|Good Morning|3,8,12,90,w,20,15,2.5|erec,ham|glute|hyper,rdl,dbrdl|槓放在上背不是脖子，雙腳與髖同寬，膝微彎。|臀部往後推，上身前傾到大腿後側有拉伸感，再站直。|下去 3 秒，背全程打直，從空槓開始。|膝蓋一直彎變深蹲>膝蓋角度固定，只動髖;重量加太快>先能穩定做 12 下再加\nrsa|back|bw||1|反向雪天使|Reverse Snow Angel|3,8,12,45,bw,0,0,0|rhom,rdelt|trap,erec|ytw,superman,bpa|趴在墊上，雙手放身體兩側，掌心朝下，額頭靠近地面。|手離地，像畫雪天使一樣從身體旁滑到頭頂再回來。|全程手不碰地，一趟約 4 秒。|手肘彎很多>縮小範圍，能伸直多少做多少;胸口抬太高>只離地一點點\nohp|shoulder|bb|G|2|槓鈴站姿肩推|Overhead Press|3,6,8,120,w,20,10,2.5|fdelt|sdelt,tri,abs|dbsp,mcsp,dbstand|槓在鎖骨前，握距略寬於肩，前臂垂直，夾緊臀部和肚子。|下巴微收讓出路徑，槓直直推過頭頂，頭再回到手臂之間。|下放 2 秒回到鎖骨，重新收緊再推。|身體往後仰>減重並夾臀;槓往前繞過臉>頭往後收一點，讓槓走直線\ndbsp|shoulder|db|G|1|坐姿啞鈴肩推|Seated DB Press|3,8,12,90,w,10,3,2|fdelt,sdelt|tri|mcsp,arnold,kpress|椅背調到接近垂直，背貼好，啞鈴在耳朵兩側。|往上推到手臂快打直，兩手略往中間。|下放 2–3 秒到耳朵高度。|手肘太往後，肩膀卡>手肘稍微移到身體前方;腰離開椅背>重量減一級\nlat|shoulder|db|G|1|啞鈴側平舉|Lateral Raise|3,12,15,60,w,5,2,1|sdelt|trap|clat,blat,mclat|站直，啞鈴在身體兩側，手肘微彎。|手臂往兩側斜前方抬起到與肩同高。|頂端停半秒，下放 3 秒。|甩著往上>換輕一點，控制得住才算數;聳肩>想著手往牆壁兩邊推出去\nfront|shoulder|db|G|1|啞鈴前平舉|Front Raise|3,10,12,60,w,5,2,1|fdelt|uchest|kfront,ohp,dbsp|站直，啞鈴在大腿前，掌心朝身體或相對。|手臂微彎往前抬到肩膀高度。|停半秒，慢慢放回大腿前。|身體往後倒>背靠牆做;抬過頭>到肩膀高度就停\nrfly|shoulder|db|G|1|俯身反向飛鳥|Rear Delt Fly|3,12,15,60,w,4,2,1|rdelt|rhom,trap|facepull,pecrev,bpa|屈髖讓上身接近平行地面，背打直，啞鈴在胸口下方。|手肘微彎，往兩側打開到與身體同高。|頂端停 1 秒，慢慢放下。|用背把啞鈴甩起>胸口靠在斜椅上做;手肘往後拉變划船>往兩旁畫弧而不是往後\nfacepull|shoulder|cb|G|1|滑輪臉拉|Face Pull|3,12,15,60,w,15,7.5,2.5|rdelt,rc|rhom,trap|bfp,rfly,bpa|繩索在額頭高度，雙手握繩退一步，手臂伸直。|把繩子拉向眉毛，兩手分開並往外轉，像秀二頭肌。|停 1 秒，回程 2–3 秒。|重量太重變划船>減重，手肘維持肩膀高度;頭往前迎>下巴微收站穩\nclat|shoulder|cb|GU|1|滑輪側平舉|Cable Lateral Raise|3,12,15,60,w,5,2.5,2.5|sdelt|trap|lat,mclat,blat|滑輪在最低點，側身站，外側手橫過身體握把。|往外上方抬到肩膀高度。|頂端停 1 秒，回程 3 秒不讓配重落地。|身體往反方向倒>另一手扶機器站直;手肘彎太多>維持微彎固定\nmcsp|shoulder|mc|G|1|機械肩推|Machine Shoulder Press|3,10,12,75,w,20,10,5|fdelt,sdelt|tri|dbsp,ohp,kpress|座椅調到握把在肩膀高度，背貼椅背。|往上推到手臂快打直。|回程 3 秒，握把回到下巴高度左右就再推。|座椅太高只推到半程>往下調，讓起點在肩膀;聳肩>推之前先沉肩\nkpress|shoulder|kb|U|1|壺鈴單手肩推|KB One-arm Press|3,8,12,60,w,6,4,0|fdelt|sdelt,tri,abs|khkp,bsp,dbsp|壺鈴靠在前臂與肩膀前，手腕打直，雙腳與髖同寬。|夾臀收腹，手往上推並自然往外轉到耳朵旁。|頂端停 1 秒，下放 3 秒。|身體往另一邊倒>縮小重量或改半跪姿;手腕往後折>握把壓在掌根\npike|shoulder|bw||2|派克伏地挺身|Pike Push-up|3,6,10,60,bw,0,0,0|fdelt|tri,sdelt|dpu,kpress,bsp|手撐地，臀部抬高成倒 V 形，腳跟可以離地。|頭往兩手前方的地面靠近，再推回倒 V。|下降 3 秒，手肘往後而不是往外。|變成一般伏地挺身>臀部保持最高點;頭頂重重碰地>放墊子並放慢\nklat|shoulder|kb|U|1|壺鈴側平舉|KB Lateral Raise|3,12,15,60,w,4,4,0|sdelt|trap|blat,lat,clat|單手握 4 公斤壺鈴在身側，另一手扶椅背。|手肘微彎往側面抬到肩膀高度。|頂端停 1 秒，下放 3 秒。|壺鈴晃動敲到手>握緊把手，速度放慢;抬不到肩高>先抬到能控制的高度\nkfront|shoulder|kb||1|壺鈴前平舉|KB Front Raise|3,10,12,60,w,6,4,0|fdelt|uchest|front,kpress,bsp|雙手握住壺鈴把手兩側，放在大腿前，夾緊臀部。|手臂微彎往前抬到肩膀高度。|停 1 秒，慢慢放下。|腰往後拱>肋骨收好，換 4 公斤;靠擺動起來>每下從靜止開始\nkrfly|shoulder|kb|U|1|壺鈴俯身反向飛鳥|KB Rear Delt Fly|3,12,15,60,w,4,4,0|rdelt|rhom,trap|bpa,rfly,ytw|一手撐椅子，上身前傾、背打直，另一手握 4 公斤壺鈴。|手肘微彎，往側面打開到肩膀高度。|停 1 秒，慢慢放。|身體跟著旋轉>胸口固定朝地面;太重做不到位>改徒手 YTW\narnold|shoulder|db|G|2|阿諾肩推|Arnold Press|3,8,12,90,w,8,3,2|fdelt|sdelt,tri|dbsp,dbstand,mcsp|坐姿，啞鈴在下巴前方，掌心朝自己。|一邊往外打開、一邊往上推，頂端掌心朝前。|下放時依原路徑轉回來，約 3 秒。|轉動和推起分開變兩段>放慢做成連續動作;重量太重轉不動>比一般肩推少 2 公斤\ndbstand|shoulder|db|G|2|站姿啞鈴肩推|Standing DB Press|3,8,12,90,w,8,3,2|fdelt,sdelt|tri,abs|ohp,dbsp,kpress|雙腳與髖同寬，啞鈴在肩膀旁，肚子和臀部收緊。|往上推過頭頂，手臂在耳朵旁。|下放 2 秒回到肩膀。|用膝蓋彈起借力>膝蓋固定，做不動就減重;挺腰>把肋骨往下收\npushpress|shoulder|bb|G|3|槓鈴借力推|Push Press|3,4,6,120,w,25,12.5,2.5|fdelt,quad|tri,sdelt,glute|ohp,thruster,kthr|槓放在肩膀前側，手肘微微在槓前，雙腳與髖同寬。|膝蓋快速微蹲再蹬直，順著力量把槓推過頭頂。|槓回到肩膀時微蹲緩衝，再準備下一下。|蹲太深變成推舉深蹲>只下沉約一個手掌;腳和手沒接上>先用空槓練節奏\nbupr|shoulder|cb|G|2|滑輪直立划船|Cable Upright Row|3,10,12,60,w,15,7.5,2.5|sdelt,trap|biceps|lat,clat,shrug|低位滑輪接直槓或繩索，握距與肩同寬，站直。|手肘帶著往上，拉到胸口下緣。|停半秒，慢慢放下。|握太窄拉太高，肩膀夾痛>放寬握距，停在胸口;身體後仰>減重站穩\nlandmine|shoulder|bb|GU|2|地雷管單手肩推|Landmine Press|3,8,12,75,w,10,5,2.5|fdelt|uchest,tri,serr|khkp,dbstand,kpress|槓的一端固定在底座或牆角，另一端單手握在肩膀前。記加上的槓片重量。|往前上方推出，手臂伸直時肩膀自然往前送。|慢慢收回到肩膀前。|身體扭轉>前後腳站或半跪，肚子收緊;槓底端滑動>用固定座或角落墊毛巾\nmclat|shoulder|mc|G|1|機械側平舉|Machine Lateral Raise|3,12,15,60,w,10,5,2.5|sdelt|trap|lat,clat,blat|座椅調到肩膀對準機器轉軸，上臂貼著靠墊。|用手肘把靠墊往兩側推高到肩膀高度。|停 1 秒，回程 3 秒。|肩膀往上聳>減重，先把脖子拉長;轉軸沒對準>重新調整座椅高度\npecrev|shoulder|mc|G|1|機械反向飛鳥|Reverse Pec Deck|3,12,15,60,w,15,7.5,2.5|rdelt|rhom,trap|rfly,facepull,bpa|面向靠墊坐，胸口貼好，握把在肩膀高度。|手臂往後打開到與身體同一平面。|停 1 秒，慢慢回來。|手肘往後拉成划船>手臂保持微彎往外畫弧;胸口離開靠墊>減重\ncrfly|shoulder|cb|G|2|滑輪反向飛鳥|Cable Rear Delt Fly|3,12,15,60,w,5,2.5,2.5|rdelt|rhom|rfly,pecrev,krfly|兩側滑輪調到肩膀高度，左手握右邊、右手握左邊。|雙臂往兩側打開到身體兩旁。|停 1 秒，回程 3 秒。|手往下掉>維持在肩膀高度;背往後仰>核心收緊，減一格\ncext|shoulder|cb|GU|1|滑輪肩外旋|Cable External Rotation|2,12,15,45,w,2.5,2.5,2.5|rc|rdelt|bext,facepull,ytw|滑輪在手肘高度，手肘夾毛巾貼在身側，彎成 90 度。|前臂像開門一樣往外轉。|轉到底停 1 秒，慢慢回來，重量要很輕。|手肘離開身體>夾住毛巾不要掉;用太重>這是保養動作，輕鬆做到 15 下才加\nbext|shoulder|bd|U|1|彈力帶肩外旋|Band External Rotation|2,12,20,30,bw,0,0,0|rc|rdelt|cext,ytw,bpa|帶子固定在手肘高度，手肘貼身彎 90 度。|前臂往外打開到能控制的角度。|停 1 秒，慢慢回來。|手腕往外折代替轉肩>手腕打直;帶子太緊>往固定點靠近一步\nbpa|shoulder|bd||1|彈力帶拉開|Band Pull-apart|3,12,20,30,bw,0,0,0|rdelt,rhom|trap,rc|bfp,rfly,ytw|雙手握帶子伸直在胸前，與肩同寬。|往兩側拉開，直到帶子碰到胸口。|停 1 秒，慢慢合回來。|聳肩>先把肩膀往下放再拉;挺肚子>肋骨收好站穩\nblat|shoulder|bd|U|1|彈力帶側平舉|Band Lateral Raise|3,12,20,45,bw,0,0,0|sdelt|trap|klat,lat,clat|腳踩住帶子一端，同側手握另一端。|往側面抬到肩膀高度。|停 1 秒，下放 3 秒。|帶子從腳底彈起>用腳弓踩實並穿鞋;身體側傾>另一手扶牆\nbsp|shoulder|bd||1|彈力帶肩推|Band Shoulder Press|3,10,15,60,bw,0,0,0|fdelt,sdelt|tri|kpress,dbsp,pike|雙腳踩住帶子，兩手握在肩膀前，肚子收緊。|往上推到手臂伸直。|頂端停 1 秒，下放 3 秒。|挺腰>改坐姿或半跪;帶子壓到手臂>讓帶子走在手臂外側\nbfp|shoulder|bd||1|彈力帶臉拉|Band Face Pull|3,12,20,45,bw,0,0,0|rdelt,rc|rhom,trap|facepull,bpa,krfly|帶子固定在額頭高度，雙手握住退一步。|往眉毛方向拉，兩手分開往外轉。|停 1–2 秒，慢慢回。|手肘掉下去>維持與肩同高;脖子用力>下巴微收\nkhkp|shoulder|kb|U|2|壺鈴半跪單手推|KB Half-kneeling Press|3,8,12,60,w,6,4,0|fdelt|tri,abs,obl|kpress,landmine,bsp|推哪一手就跪哪一膝，膝下墊軟墊，夾緊後腳臀部。|壺鈴從肩膀推到耳朵旁。|頂端停 1 秒，下放 3 秒。|身體往側邊倒>兩腳距離放寬一點;膝蓋壓痛>墊厚一點，或改坐在椅子上做\nkhalo|shoulder|kb||1|壺鈴繞頭|KB Halo|2,8,10,45,w,4,4,0|sdelt,fdelt|abs,trap|bext,wslide,kpress|雙手倒握壺鈴把手兩側，放在胸前，肚子收緊。|壺鈴貼近頭部繞一圈，左右各繞算一下。|慢慢繞，頭保持不動。|頭閃來閃去>縮小重量，讓壺鈴繞頭而不是頭躲壺鈴;腰跟著晃>夾緊臀部\nwslide|shoulder|bw||1|靠牆天使|Wall Slide|2,8,12,30,bw,0,0,0|trap,serr|rc,rdelt|ytw,khalo,bpa|背、後腦、臀部貼牆，腳離牆一步，手臂貼牆成 W。|手沿著牆往上滑成 Y，再滑回 W。|慢慢來，下背盡量貼牆。|腰拱離牆面>腳再往前站，縮小幅度;手離牆>做到還能貼牆的高度就好\nyraise|shoulder|bw||1|俯身 Y 字上舉|Bent-over Y Raise|3,10,15,45,bw,0,0,0|trap,rdelt|sdelt,rc|ytw,krfly,bpa|屈髖前傾、背打直，手臂自然垂下，大拇指朝前。|雙手往斜前方抬成 Y 字，到耳朵旁邊。|停 2 秒，慢慢放下。可以各拿一瓶水增加難度。|用腰起伏帶動>身體固定，只動手臂;聳肩>先沉肩再抬\nbbcurl|arm|bb|G|1|槓鈴彎舉|Barbell Curl|3,8,12,75,w,15,7.5,2.5|biceps|forearm|dbcurl,ccurl,kcurl|站直，掌心朝前握槓，與肩同寬，手肘貼在身側。|前臂往上彎，把槓帶到胸口前。|頂端擠壓 1 秒，下放 3 秒到手臂伸直。|身體往後甩>背靠牆做;手肘跑到前面>想像手肘被釘在腰旁\nprcurl|arm|bb|G|2|牧師椅彎舉|Preacher Curl|3,8,12,75,w,12.5,5,2.5|biceps|forearm|conc,mccurl,bbcurl|腋下貼住斜墊上緣，上臂整個靠在墊上，握住 W 槓。|往上彎到前臂接近垂直。|下放 3 秒，到手臂快伸直就停。|底部突然放掉>最後一段最慢;屁股離開椅子>減重或調低座椅\ndbcurl|arm|db|G|1|啞鈴彎舉|Dumbbell Curl|3,10,12,60,w,8,3,1|biceps|forearm|bbcurl,hammer,kcurl|站姿或坐姿，啞鈴在身側，掌心朝前。|兩手同時（或輪流）往上彎到肩膀前。|頂端停 1 秒，下放 3 秒。|擺動身體>改坐姿;只做上半段>每下都放到手臂伸直\nhammer|arm|db|G|1|錘式彎舉|Hammer Curl|3,10,12,60,w,8,3,1|biceps,forearm||crope,khammer,dbcurl|站直，掌心相對，像握鐵鎚一樣拿啞鈴。|維持掌心相對往上彎到肩膀前。|停半秒，下放 2–3 秒。|手肘往外開>貼近身體;手腕上下折>拳頭和前臂一直線\nincurl|arm|db|G|2|上斜啞鈴彎舉|Incline DB Curl|3,8,12,75,w,6,3,1|biceps|forearm|dbcurl,ccurl,conc|椅背約 60 度，坐靠好，手臂自然垂在身體後方一點。|上臂不動，前臂往上彎。|下放 3 秒，底部有拉伸感。|肩膀跟著往前>肩胛貼住椅背;重量照站姿的拿>先減 2 公斤\nconc|arm|db|GU|1|集中彎舉|Concentration Curl|3,10,12,45,w,7,3,1|biceps|forearm|prcurl,dbcurl,khammer|坐在椅上，手肘後側靠在同側大腿內側。|前臂往上彎，靠近肩膀前方。|頂端停 2 秒，下放 3 秒。|用腿頂手肘幫忙>腿只是靠墊不出力;身體往後仰>減重\nccurl|arm|cb|G|1|滑輪彎舉|Cable Curl|3,10,15,60,w,15,7.5,2.5|biceps|forearm|bbcurl,dbcurl,bcurl|滑輪在最低點，接直槓，退半步站直。|手肘貼身，把槓往上彎到胸前。|頂端停 1 秒，回程 3 秒保持張力。|被機器往前拉>膝微彎重心放腳跟;手腕往內捲>手腕打直\ncrope|arm|cb|G|1|繩索錘式彎舉|Rope Hammer Curl|3,10,15,60,w,12.5,7.5,2.5|biceps,forearm||hammer,ccurl,khammer|低位滑輪接繩索，掌心相對握住兩端。|往上彎，頂端兩手稍微分開。|停 1 秒，慢慢回。|手肘往前跑>固定在腰旁;速度太快>回程數到 3\nmccurl|arm|mc|G|1|機械彎舉|Machine Curl|3,10,12,60,w,15,7.5,2.5|biceps|forearm|prcurl,ccurl,bbcurl|調整座椅讓上臂平貼靠墊，手肘對準轉軸。|把握把往上彎到底。|停 1 秒，下放 3 秒。|手肘離開靠墊>座椅調低;配重片碰撞>快到底就再彎\nkcurl|arm|kb||1|壺鈴雙手彎舉|KB Two-hand Curl|3,12,15,45,w,6,4,0|biceps|forearm|dbcurl,khammer,bcurl|雙手握住壺鈴把手兩側，手肘貼身。|往上彎到胸口前。|頂端停 2 秒，下放 4 秒，用慢速補重量。|用腰頂上去>背靠牆;肩膀往前捲>挺胸沉肩\nkhammer|arm|kb|U|1|壺鈴單手彎舉|KB One-arm Curl|3,10,15,45,w,6,4,0|biceps,forearm||hammer,kcurl,bcurl|單手握把手，掌心朝身體，壺鈴垂在身側。|前臂往上彎，壺鈴停在前臂外側。|停 1 秒，下放 3 秒。|壺鈴甩到前臂>最後一段放慢;手肘往後拉>固定不動\nbcurl|arm|bd||1|彈力帶彎舉|Band Curl|3,12,20,45,bw,0,0,0|biceps|forearm|ccurl,kcurl,dbcurl|雙腳踩住帶子，掌心朝前握兩端。|手肘貼身往上彎。|頂端停 1 秒，回程 3 秒。|底部沒阻力>兩腳站開一點增加張力;帶子彈回來>回程一直控制\nrevcurl|arm|bb|G|2|反握彎舉|Reverse Curl|3,10,12,60,w,10,5,2.5|forearm|biceps|rwcurl,hammer,crope|掌心朝下握槓，與肩同寬，手肘貼身。|手背朝上把槓彎到胸口前。|下放 3 秒，手腕保持打直。|手腕往下垂>減重，用力把手背抬平;手肘外張>握距放窄一點\npushdown|arm|cb|G|1|滑輪下壓|Triceps Pushdown|3,10,15,60,w,15,7.5,2.5|tri|forearm|ropepd,bpushd,skull|高位滑輪接短槓，站近，手肘貼身彎約 90 度。|前臂往下壓到手臂伸直。|底部停 1 秒，回程只到前臂平行地面。|用身體重量往下壓>站直，減重;手肘前後跑>夾在腰旁\nropepd|arm|cb|G|1|繩索下壓|Rope Pushdown|3,10,15,60,w,12.5,5,2.5|tri|forearm|pushdown,bpushd,kick|高位滑輪接繩索，掌心相對，手肘貼身。|往下壓，底部把繩子往兩側分開。|分開後停 1 秒，慢慢回。|肩膀往前壓>挺胸;繩子分不開>重量減一格\nohcable|arm|cb|G|2|滑輪過頭伸展|Overhead Cable Extension|3,10,15,60,w,12.5,5,2.5|tri|abs|ohdb,kohext,bohext|背對滑輪，繩索在頭後方，前後腳站，手肘朝前上方。|前臂往前上方伸直。|伸直停 1 秒，回程讓三頭拉長。|腰往後拱>後腳跟踩穩，肋骨收好;手肘越張越開>想著兩手肘夾住耳朵\nohdb|arm|db|G|1|啞鈴過頭伸展|Overhead DB Extension|3,10,12,60,w,10,4,2|tri|abs|kohext,ohcable,skull|坐姿，雙手托住一顆啞鈴舉過頭頂。|手肘朝前，前臂往頭後方放低，再伸直。|下放 3 秒，到前臂碰到上臂前就回。|啞鈴敲到後腦>放慢，手肘稍微往前;拱腰>靠椅背坐\nskull|arm|bb|G|2|仰臥臂屈伸|Skull Crusher|3,8,12,75,w,12.5,5,2.5|tri||ohdb,pushdown,cgbp|平躺，W 槓舉在額頭上方，手臂稍微往頭頂方向傾斜。|只彎手肘，把槓放到額頭後上方，再伸直。|下放 3 秒，上臂不動。|手肘往外張>握窄一點，減重;槓落在臉正上方>往頭頂後方放比較安全\nkick|arm|db|GU|1|俯身臂屈伸|Triceps Kickback|3,12,15,45,w,4,2,1|tri|rdelt|ropepd,pushdown,bpushd|一手撐椅，上身前傾，上臂抬到與身體平行。|前臂往後伸直。|伸直停 2 秒，慢慢彎回。|上臂往下掉>先把手肘抬高固定;用甩的>換輕一點\ncgbp|arm|bb|G|2|窄握臥推|Close-grip Bench Press|3,6,10,120,w,20,12.5,2.5|tri|chest,fdelt|dmpu,bp,mcdip|臥推姿勢，握距約與肩同寬，不要更窄。安全槓先設好。|手肘貼近身體，槓降到胸口下緣再推起。|下放 2 秒，頂端手臂打直。|握太窄手腕痛>放寬到與肩同寬;手肘外張>靠近肋骨走\nbdip|arm|bw||1|椅子撐體|Bench Dip|3,8,15,60,bw,0,0,0|tri|fdelt,chest|dmpu,kohext,bpushd|雙手撐在穩固的椅子前緣，臀部移到椅子外，膝彎曲。|屈肘讓身體往下，再撐起到手臂伸直。|下降 2–3 秒，背貼近椅子。|降太低肩膀前側痛>手肘彎到 90 度就好;椅子滑走>靠牆固定\ndmpu|arm|bw||2|窄距伏地挺身|Close-grip Push-up|3,5,12,60,bw,0,0,0|tri|chest,fdelt|bdip,cgbp,pu|雙手放在胸口下方，距離比肩膀窄，身體一直線。|手肘貼著肋骨往下，再推起。|下降 3 秒，做不到就改跪姿。|手擺成菱形手腕不舒服>兩手分開一個拳頭;腰塌下去>夾緊臀部\nkohext|arm|kb||1|壺鈴過頭伸展|KB Overhead Extension|3,10,15,45,w,6,4,0|tri|abs|ohdb,bohext,bdip|坐或站，雙手握把手兩側，壺鈴舉過頭頂。|手肘朝前，前臂往頭後放低再伸直。|下放 3 秒，頂端停 1 秒。|手肘越張越開>減到 4 公斤;腰往後拱>改坐著靠椅背\nbpushd|arm|bd||1|彈力帶下壓|Band Pushdown|3,12,20,45,bw,0,0,0|tri||pushdown,ropepd,kohext|帶子固定在門上緣，手肘貼身彎 90 度握住。|往下壓到手臂伸直。|停 1 秒，慢慢回到 90 度。|手肘往前飄>夾住毛巾練習;固定點鬆動>先用力拉一下測試\nbohext|arm|bd||1|彈力帶過頭伸展|Band Overhead Extension|3,12,20,45,bw,0,0,0|tri|abs|ohcable,kohext,bpushd|一腳踩住帶子，雙手在頭後握住另一端。|手肘朝前上方，往上伸直手臂。|停 1 秒，回程 3 秒。|帶子勾到頭髮或耳朵>兩手分開一點;拱腰>肚子收緊\nwcurl|arm|db|G|1|腕彎舉|Wrist Curl|2,12,20,45,w,6,3,1|forearm||rwcurl,hang,farmer|坐著，前臂靠在大腿上，掌心朝上，手腕在膝蓋外。|讓啞鈴滾到指尖，再握緊往上捲。|頂端停 1 秒，慢慢放下。|前臂離開大腿>貼穩，只動手腕;做太快>一下約 4 秒\nrwcurl|arm|db|G|1|反向腕彎舉|Reverse Wrist Curl|2,12,20,45,w,3,2,1|forearm||wcurl,revcurl,hang|前臂靠在大腿上，掌心朝下，手腕在膝蓋外。|手背往天花板方向抬起。|停 1 秒，慢慢放下，用很輕的重量。|手肘外側痠痛>先停，減重再做;握太緊>放鬆手指，專注手背\nmcdip|arm|mc|G|1|機械撐體|Machine Dip|3,10,12,75,w,25,12.5,5|tri|chest,fdelt|bdip,dip,pushdown|坐好扣上安全帶，握把在身體兩側，肩膀壓低。|往下壓到手臂伸直。|停 1 秒，回程到手肘約 90 度。|身體被撐離座位>繫好安全帶或減重;聳肩>壓之前先沉肩\nplank|core|bw||1|平板撐|Plank|3,30,60,45,sec,0,0,0|abs|obl,glute,serr|kplank,bug,shtap|手肘在肩膀正下方，雙腳往後伸直，頭到腳跟一直線。|收腹、夾臀，前臂把地板往下推。記的是秒數。|保持自然呼吸，姿勢跑掉就結束這組。|腰往下掉>夾緊臀部並縮短秒數;屁股翹高>往前移一點，重新拉直\nkplank|core|bw||1|跪姿平板撐|Knee Plank|3,20,40,45,sec,0,0,0|abs|obl|plank,bug,birdog|手肘在肩膀下方，膝蓋著地墊軟墊，膝到頭一直線。|收腹夾臀撐住。記的是秒數。|平穩呼吸，撐滿 40 秒就換一般平板。|臀部留在後面>把髖往前推平;低頭聳肩>前臂推地，把脖子拉長\nclimber|core|bw||2|登山者|Mountain Climber|3,20,40,45,sec,0,0,0|abs,hipf|fdelt,obl,quad|bug,plank,highknee|雙手撐地在肩膀下方，身體成伏地挺身姿勢。|左右膝輪流往胸口帶。記的是秒數。|先求穩再求快，臀部高度不變。|屁股越來越高>放慢，肩膀維持在手腕上方;腳用跳的很吵>改用走的\nbug|core|bw|U|1|死蟲|Dead Bug|3,8,12,45,bw,0,0,0|abs|hipf,obl|birdog,plank,heeltap|仰躺，手臂指向天花板，髖膝都彎 90 度，下背輕貼地面。|對側的手和腳慢慢往遠處伸，再收回換邊。|伸出 3 秒並吐氣，下背一直貼地。|腰離開地面>腳不要伸那麼低;憋氣>伸出去時慢慢吐氣\nsideplank|core|bw|U|2|側平板撐|Side Plank|3,20,40,45,sec,0,0,0|obl|gmed,abs|ksplank,ksuit,pallof|側躺，手肘在肩膀下方，雙腳疊放或前後放。|髖部抬起，頭到腳一直線。記的是每邊秒數。|保持呼吸，上方的髖不往後倒。|髖部往下掉>縮短秒數或改跪姿;肩膀塌陷>前臂用力推地\nksplank|core|bw|U|1|跪姿側平板|Knee Side Plank|3,15,30,30,sec,0,0,0|obl|gmed|sideplank,heeltap,pallof|側躺，膝蓋彎 90 度疊好，手肘在肩膀下方。|髖部抬起，膝到頭一直線。記的是每邊秒數。|平穩呼吸，慢慢放下。|髖往後坐>往前推到與身體平齊;手肘離身體太遠>移回肩膀正下方\nbirdog|core|bw|U|1|鳥狗式|Bird Dog|3,8,12,45,bw,0,0,0|abs,erec|glute,rdelt|bug,superman,plank|四足跪姿，手在肩膀下、膝在髖下，背打平。|對側手腳同時伸直到與身體同高，再收回換邊。|伸直停 2 秒，骨盆保持水平。|腳抬太高腰塌下去>抬到與背同高就好;身體左右晃>放慢，兩手撐穩\ncrunch|core|bw||1|捲腹|Crunch|3,12,20,45,bw,0,0,0|abs||ccrunch,bug,heeltap|仰躺屈膝，雙腳踩地，雙手輕放耳旁或胸前。|肋骨往骨盆靠近，肩胛離開地面即可。|頂端吐氣停 1 秒，慢慢放下。|手拉脖子>手改放胸前，下巴留一個拳頭;整個人坐起來>只捲到肩胛離地\nrevcrunch|core|bw||1|反向捲腹|Reverse Crunch|3,10,15,45,bw,0,0,0|abs|hipf|legraise,crunch,bug|仰躺，膝蓋彎起到髖部上方，手放身側。|用下腹把骨盆捲離地面，膝往胸口靠。|慢慢放回，背一節一節貼地。|甩腿借力>從膝蓋在髖上方的位置開始;手用力推地>手掌朝上放\nbicycle|core|bw|U|2|腳踏車捲腹|Bicycle Crunch|3,10,15,45,bw,0,0,0|obl,abs|hipf|twist,heeltap,crunch|仰躺，手輕放耳旁，肩胛離地，雙腿抬起。|一腳伸直、另一膝靠近胸口，胸口轉向那一側，再換邊。|每邊停 1 秒，不求快。|只有手肘在動>是胸口在轉;拉脖子>眼睛看斜上方，手放鬆\nlegraise|core|bw||2|仰臥抬腿|Lying Leg Raise|3,8,15,45,bw,0,0,0|abs,hipf||revcrunch,hkr,bug|仰躺，雙手放身側，腿伸直併攏。|腿抬到與地面垂直，再慢慢放低。|放下 3 秒，下背快離地前就往回抬。|腰拱起來>膝蓋彎一點或縮小幅度;腳重重落地>不要碰到地面\nhkr|core|bw|G|2|懸吊抬膝|Hanging Knee Raise|3,8,15,60,bw,0,0,0|abs,hipf|forearm,obl|hlr,legraise,revcrunch|懸吊在單槓上，肩膀稍微下沉，身體靜止。|膝蓋往胸口抬，骨盆往上捲。|停 1 秒，慢慢放下不晃動。|身體前後盪>每下先停住再開始;只抬大腿>最後把尾骨往前捲\nhlr|core|bw|G|3|懸吊舉腿|Hanging Leg Raise|3,5,12,75,bw,0,0,0|abs,hipf|forearm,lat|hkr,legraise,abwheel|懸吊在單槓上，腿伸直併攏，腹部先收緊。|雙腿往前抬到與地面平行或更高。|放下 3 秒，保持不擺盪。|借力甩腿>改抬膝版本;膝蓋彎很多>先練到懸吊抬膝 15 下\nccrunch|core|cb|G|2|滑輪跪姿捲腹|Cable Crunch|3,10,15,60,w,20,10,2.5|abs|obl|crunch,abwheel,revcrunch|面向高位滑輪跪下，繩索固定在頭兩側。|胸口往骨盆方向捲，背慢慢圓起來。|底部吐氣停 1 秒，回程 3 秒。|屁股往後坐變成拜拜>髖部固定，只捲脊椎;手用力拉>手只是固定繩子\npallof|core|cb|GU|1|抗旋轉前推|Pallof Press|3,8,12,45,w,7.5,5,2.5|obl,abs|glute|bpallof,sideplank,ksuit|側對胸口高度的滑輪，雙手握把在胸前，膝微彎。|往前推直手臂，身體不被拉轉。|推直停 2 秒，慢慢收回。|身體往機器轉>減重，雙腳站寬;憋氣>推出去時吐氣\nbpallof|core|bd|U|1|彈力帶抗旋轉前推|Band Pallof Press|3,8,15,45,bw,0,0,0|obl,abs|glute|pallof,sideplank,bug|帶子固定在胸口高度，側身站，雙手握在胸前。|往前推直，抵抗帶子把你拉轉。|停 2–3 秒，慢慢收回。|離固定點太近沒感覺>往外多站半步;聳肩>肩膀放低\ncchop|core|cb|GU|2|滑輪伐木|Cable Woodchop|3,10,12,60,w,10,5,2.5|obl|abs,fdelt,glute|twist,pallof,ktwist|滑輪在高位，側身站，雙手握把，手臂接近伸直。|由上往斜下拉到另一側膝蓋旁，後腳跟跟著轉。|慢慢控制回到起點。|只用手臂拉>想著胸口和髖一起轉;後腳釘死膝蓋不舒服>讓腳跟離地跟著轉\ntwist|core|bw|U|1|坐姿轉體|Seated Twist|3,10,20,45,bw,0,0,0|obl|abs,hipf|ktwist,bicycle,heeltap|坐在地上膝彎曲，腳跟著地，上身微微後傾、背打直。|胸口帶著手往左右轉。|每邊停半秒，速度平均。|背圓掉>坐高一點，減少後傾;只甩手>肩膀跟著一起轉\nktwist|core|kb|U|2|壺鈴轉體|KB Russian Twist|3,10,15,45,w,6,4,0|obl|abs,hipf|twist,cchop,bicycle|坐姿屈膝，壺鈴抱在胸前，上身後傾、背打直。|胸口轉向一側，壺鈴靠近髖旁，再換邊。|每邊停 1 秒，壺鈴不砸地。|腰痠>腳跟踩地，後傾少一點;轉太快>一來一回約 3 秒\nhollow|core|bw||3|空心支撐|Hollow Hold|3,15,40,45,sec,0,0,0|abs|hipf|bug,plank,legraise|仰躺，下背壓平地面，手臂伸過頭。|肩胛和雙腿離地，身體像淺碗。記的是秒數。|保持淺呼吸，下背不能離地。|腰離地>膝蓋彎起或手放身側;脖子很痠>下巴微收，眼睛看腳尖\nabwheel|core|bw|G|3|健腹輪|Ab Wheel Rollout|3,6,12,75,bw,0,0,0|abs|lat,obl,serr|plank,ccrunch,hollow|跪在軟墊上，輪子在肩膀下方，骨盆往後收。|身體往前滾到還能控制的距離，再拉回來。|往前 3 秒，腰絕對不塌。|腰塌下去>面對牆壁做，限制距離;用屁股先往後坐>用腹部帶回來\nshtap|core|bw|U|2|平板拍肩|Shoulder Tap|3,8,15,45,bw,0,0,0|abs,obl|fdelt,serr|plank,birdog,bearhold|伏地挺身起始姿勢，雙腳比髖寬。|一手拍對側肩膀，放回後換手。|慢慢做，骨盆不左右晃。|身體搖晃>雙腳再打開;速度太快>每次拍肩停 1 秒\nheeltap|core|bw|U|1|仰臥摸腳跟|Heel Tap|3,12,20,30,bw,0,0,0|obl|abs|bicycle,twist,crunch|仰躺屈膝，雙腳踩地，肩胛微微離地。|往側邊彎，用手指去碰同側腳跟，再換邊。|吐氣時碰，節奏穩定。|脖子痠>下巴微收，累了就放下休息;腳跟離太遠>往臀部移近一點\nbearhold|core|bw||2|熊式支撐|Bear Hold|3,15,40,45,sec,0,0,0|abs|quad,fdelt,serr|plank,shtap,bug|四足跪姿，手在肩膀下、膝在髖下，腳尖踩地。|膝蓋離地約 3 公分撐住。記的是秒數。|背保持平坦，正常呼吸。|屁股抬高>膝蓋只離地一點點;手腕痠>縮短秒數，手指張開推地\nsitup|core|bw||1|仰臥起坐|Sit-up|3,10,20,45,bw,0,0,0|abs,hipf||crunch,revcrunch,ccrunch|仰躺屈膝，雙腳踩穩，雙手抱胸。|先捲起上背，再讓身體坐起到胸口靠近大腿。|慢慢一節一節躺回去。|用甩的坐起>減少次數並放慢;腰不舒服>改做捲腹或死蟲\nksuit|core|kb|U|1|壺鈴單邊提走|KB Suitcase Carry|3,20,40,45,sec,6,4,0|obl|forearm,trap,gmed|kfarmer,sideplank,pallof|只用一手提壺鈴，站直，另一手自然放。|小步直線走或原地踏步，身體不往任一側倒。記的是每邊秒數。|肩膀保持水平，呼吸平穩。|身體往重的那側彎>想著頭頂往天花板長高;壺鈴撞腿>手臂稍微離開身體\nrenegade|core|db|GU|3|平板划船|Renegade Row|3,6,10,75,w,6,2,1|abs,lat|obl,rhom,biceps|shtap,dbrow,plank|雙手握六角啞鈴撐成伏地挺身姿勢，雙腳站寬。|一手把啞鈴拉到腰側，放下後換手。|骨盆保持水平，慢慢放下。|身體大幅轉動>減重或腳再打開;用圓形啞鈴會滾>一定要用六角的\nhipthrust|glute|bb|G|2|槓鈴臀推|Hip Thrust|3,8,12,90,w,30,20,5|glute|ham,quad|mcthrust,bridge,kbridge|上背靠椅邊緣，槓墊著護墊放在髖部，雙腳踩地與髖同寬。|腳跟用力，臀部推高到肩、髖、膝一直線。|頂端夾臀 1–2 秒，下放 2 秒。|腰往上拱>下巴微收、肋骨收好;腳放太遠都練到腿後>頂端時小腿要垂直地面\nbridge|glute|bw||1|臀橋|Glute Bridge|3,12,15,45,bw,0,0,0|glute|ham,abs|slbridge,kbridge,bbridge|仰躺屈膝，腳跟離臀部約一個手掌，雙手放身側。|腳跟踩地把臀部推高到膝、髖、肩一直線。|頂端夾臀 2 秒，慢慢放下。|推太高變成拱腰>一直線就停;大腿後側抽筋>腳跟往臀部移近\nslbridge|glute|bw|U|2|單腳臀橋|Single-leg Glute Bridge|3,8,12,45,bw,0,0,0|glute|ham,gmed,abs|bridge,kbridge,kslrdl|仰躺，一腳踩地，另一腳伸直或抱膝。|踩地腳推起臀部，骨盆保持水平。|頂端停 1 秒，下放 3 秒。|骨盆歪一邊>手放在髖骨檢查高度;腰出力比臀多>先收肚子再推\nkbridge|glute|kb||1|壺鈴臀橋|KB Glute Bridge|3,12,20,45,w,6,4,0|glute|ham,abs|bridge,slbridge,hipthrust|臀橋姿勢，壺鈴放在下腹並用手扶住。|推高臀部到一直線。|頂端夾臀 3 秒，下放 3 秒。|壺鈴滑動>墊毛巾並扶好;用腳尖推>重心壓在腳跟\nmcthrust|glute|mc|G|1|機械臀推|Machine Hip Thrust|3,10,12,75,w,30,15,5|glute|ham|hipthrust,kbridge,ckick|背靠好，墊子壓在髖部，雙腳踩在踏板與髖同寬。|把墊子往上推到髖部伸直。|頂端停 1 秒，下放 3 秒。|膝蓋往內夾>推的時候膝對著腳尖;只做小幅度>減重做完整\nckick|glute|cb|GU|1|滑輪後踢腿|Cable Kickback|3,12,15,45,w,5,2.5,2.5|glute|ham|donkey,slbridge,mcthrust|腳踝套上低位滑輪，雙手扶機器，身體微前傾。|腿往後斜上方踢出。|頂端夾臀 1 秒，慢慢回來。|腰跟著往後折>縮小幅度，肚子收緊;用甩的>減一格\ncabd|glute|cb|GU|1|滑輪髖外展|Cable Hip Abduction|3,12,15,45,w,5,2.5,2.5|gmed|glute|mcabd,sidelift,bwalk|外側腳踝套上低位滑輪，扶好站直。|腿往側面打開約 30–40 度。|停 1 秒，回程 3 秒。|身體往反側倒>站高站直，幅度小一點;腳尖朝上>腳尖朝前\nmcabd|glute|mc|G|1|機械髖外展|Machine Hip Abduction|3,12,20,60,w,25,15,5|gmed|glute|cabd,bclam,bwalk|坐好，膝外側靠著墊子，背貼椅背。|雙膝往外推開。|最開停 1 秒，回程 3 秒。|用彈震的方式開合>放慢，配重片不碰撞;背離開椅背>減重\nclam|glute|bw|U|1|蚌殼式|Clamshell|3,12,20,30,bw,0,0,0|gmed|glute|bclam,sidelift,hydrant|側躺，髖膝微彎，雙腳併攏，頭枕在手臂上。|腳跟貼著，上方膝蓋往上打開。|停 2 秒，慢慢合上。|骨盆往後倒>用手扶住髖部固定;開太大>骨盆不動的範圍就好\nbclam|glute|bd|U|1|翹臀圈蚌殼式|Banded Clamshell|3,12,20,30,bw,0,0,0|gmed|glute|clam,bwalk,mcabd|側躺，翹臀圈套在膝蓋上方，雙腳併攏。|對抗圈子把上方膝蓋打開。|停 2 秒，慢慢合上。|圈子捲起來>選布面寬版;身體後倒>背靠牆做\nbwalk|glute|bd|U|1|翹臀圈側走|Banded Side Walk|3,10,15,45,bw,0,0,0|gmed|glute,quad|bclam,mcabd,sidelift|圈子套在膝蓋上方，雙腳與髖同寬，膝微彎。|往側面跨一小步，另一腳慢慢跟上。|圈子一直保持張力，身體高度不變。|膝蓋往內倒>主動把膝往外推;跨太大步身體搖晃>步伐縮小\ndonkey|glute|bw|U|1|四足後踢|Donkey Kick|3,12,20,30,bw,0,0,0|glute|ham,abs|ckick,hydrant,bridge|四足跪姿，膝下墊軟墊，背打平、收腹。|一腳維持彎曲，腳底往天花板推。|頂端夾臀 1 秒，慢慢回來。|腰塌下去>大腿抬到與背同高就停;身體重心偏一邊>兩手平均撐地\nhydrant|glute|bw|U|1|四足側抬腿|Fire Hydrant|3,12,15,30,bw,0,0,0|gmed|glute,obl|clam,donkey,sidelift|四足跪姿，膝下墊軟墊，背打平。|膝蓋彎著往側面抬起。|停 1 秒，慢慢放下。|身體往另一側倒>抬低一點;手肘彎曲>手臂伸直撐穩\nfrog|glute|bw||1|蛙式臀橋|Frog Pump|3,15,25,30,bw,0,0,0|glute|gmed|bridge,bbridge,clam|仰躺，腳掌相對、膝往兩側打開，腳靠近臀部。|用臀部把髖往上推。|頂端夾緊 1 秒，節奏穩定。|髖內側太緊>膝蓋不用開那麼大;腰先出力>先收肚子\nsidelift|glute|bw|U|1|側躺抬腿|Side-lying Leg Raise|3,12,20,30,bw,0,0,0|gmed|obl|clam,cabd,hydrant|側躺，下方腿微彎，上方腿伸直、腳尖朝前。|上方腿往上抬約 40 度，稍微往後一點。|停 1 秒，下放 3 秒。|腳尖朝天花板>腳跟領著往上;骨盆往後翻>背貼牆做\nbbridge|glute|bd||1|翹臀圈臀橋|Banded Glute Bridge|3,12,20,45,bw,0,0,0|glute,gmed|ham|bridge,kbridge,frog|圈子套在膝蓋上方，仰躺屈膝，腳與髖同寬。|膝蓋往外撐住圈子，同時推高臀部。|頂端停 2 秒，慢慢放下。|膝蓋被圈子夾進來>換輕一點的圈;拱腰>推到一直線就停\ncpull|glute|cb|G|2|滑輪髖拉|Cable Pull-through|3,10,15,60,w,15,7.5,2.5|glute,ham|erec|kdl,swing,mcthrust|背對低位滑輪，繩索從兩腿間握住，往前站一步。|臀部往後推，再往前夾臀站直。|下去 3 秒，站直停 1 秒。|用手把繩子往前拉>手臂只是繩子的延長;膝蓋彎太多>想著屁股往後碰牆\nkdl|glute|kb||1|壺鈴硬舉|KB Deadlift|3,12,15,60,w,6,6,0|glute,ham|erec,quad|krdl,sumo,kbridge|壺鈴放在兩腳之間，腳與肩同寬，臀部往後握住把手。|腳推地，髖往前站直。|放下時臀部先往後，背打直，4 秒放到地面。|背圓起來>胸口抬起，壺鈴下面墊高;用手拉>手臂放鬆伸直\nsumo|glute|bb|G|3|相撲硬舉|Sumo Deadlift|3,5,8,150,w,40,20,5|glute,quad|add,ham,erec|dl,kdl,ksumo|雙腳站寬、腳尖朝外，手在兩腿之間握槓。|膝蓋往腳尖方向撐開，胸口挺起，腳推地站直。|槓貼著身體放回，重新就位再拉。|膝蓋往內夾>站距縮小一點，主動往外推;臀部先翹起>減重，起拉前先繃緊\nkslrdl|glute|kb|U|2|壺鈴單腳硬舉|KB Single-leg RDL|3,8,12,60,w,6,4,0|glute,ham|gmed,erec|krdl,slbridge,dbrdl|單腳站立、膝微彎，對側手拿壺鈴，另一手可扶牆。|上身前傾，後腳往後延伸，像翹翹板一樣，再站回。|下去 3 秒，骨盆朝地面不外翻。|站不穩>扶牆或後腳尖點地;背圓>前傾到背還能打直的角度\nbsq|leg|bb|GN|3|槓鈴背蹲|Barbell Back Squat|3,6,8,120,w,20,15,2.5|quad,glute|ham,erec,abs|fsq,legpress,gsq|槓放在上背肌肉上，雙腳與肩同寬、腳尖微外開。安全槓先設在蹲到底再低一點的位置。|吸氣繃緊肚子，髖膝一起彎往下坐，再踩地站起。|下蹲 2–3 秒，膝蓋跟腳尖同方向。|膝蓋往內夾>減重，想著把地板往兩側撐開;腳跟離地>站寬一點或減少深度\nrdl|leg|bb|G|2|槓鈴羅馬尼亞硬舉|Romanian Deadlift|3,8,10,120,w,30,15,5|ham,glute|erec,forearm|dbrdl,krdl,legcurl|站直握槓，雙腳與髖同寬，膝微彎後固定角度。|臀部往後推，槓貼著大腿下滑，再夾臀站直。|下去 3 秒，大腿後側拉緊、約到膝下就回。|槓離腿越來越遠>腋下夾緊讓槓貼腿;為了碰地而圓背>不需要碰地\nlegpress|leg|mc|G|1|腿推機|Leg Press|3,10,12,90,w,60,30,10|quad,glute|ham,add|hack,gsq,boxsq|背和臀貼好椅背，雙腳與肩同寬踩在踏板中間。|放開安全把手，膝蓋往胸口方向彎，再把踏板推出去。|下放 3 秒，推到底膝蓋留一點彎。|臀部捲離椅墊>不要放那麼深;膝蓋鎖死>最後 5 度不伸直\nlegext|leg|mc|G|1|腿屈伸|Leg Extension|3,12,15,60,w,20,10,5|quad||tke,slraise,wallsit|膝蓋對準轉軸，滾筒在腳踝前方，背貼椅背。|小腿往前上方伸直。|頂端停 1 秒，下放 3 秒。|用甩的踢上去>減重;膝蓋前面會痛>縮小範圍、降重量，仍會痛就換動作\nlegcurl|leg|mc|G|1|腿彎舉|Leg Curl|3,12,15,60,w,20,10,5|ham|calf|slcurl,rdl,krdl|膝蓋對準轉軸，滾筒靠在腳踝後方。|腳跟往臀部方向勾。|停 1 秒，回程 3 秒。|臀部翹起來>髖部壓住墊子，減重;回程放太快>數 3 秒\ngsq|leg|db|GN|1|啞鈴高腳杯深蹲|Goblet Squat|3,10,12,90,w,16,6,2|quad,glute|abs,add|kgsq,boxsq,legpress|雙手捧住啞鈴貼在胸前，雙腳與肩同寬。|往兩腳之間坐下，手肘在膝蓋內側，再站起。|下蹲 3 秒，底部停 1 秒，站起 1 秒。|上身往前倒>啞鈴貼緊胸口;膝蓋往內>用手肘輕輕提醒膝蓋往外\nlunge|leg|db|GUN|2|啞鈴反向弓箭步|Reverse Lunge|3,8,10,60,w,8,3,2|quad,glute|ham,gmed|splitsq,stepup,dbbss|站直，雙手各拿啞鈴，雙腳與髖同寬。|一腳往後跨一大步，後膝往下接近地面，前腳跟出力站回。|下去 2–3 秒，前腳全腳掌踩穩。|步伐太小膝蓋壓力大>往後跨遠一點;站不穩>兩腳保持左右距離，不走鋼索\nbss|leg|kb|UN|2|保加利亞分腿蹲|Bulgarian Split Squat|3,8,12,60,w,6,4,0|quad,glute|ham,gmed|splitsq,stepup,dbbss|後腳背放在椅面，前腳往前一大步，壺鈴提在手上（徒手就填 0）。|身體垂直往下，再用前腳踩地站起。|下去 3 秒，前腳膝蓋對準腳尖。|重心在後腳>上身微微前傾，壓在前腳跟;前腳離椅太近>再往前一點\nkgsq|leg|kb|N|1|壺鈴高腳杯深蹲|KB Goblet Squat|3,12,15,60,w,6,6,0|quad,glute|abs,add|boxsq,gsq,bwsq|雙手捧壺鈴在胸前，雙腳與肩同寬、腳尖微外開。|臀部往後往下坐，再踩地站起。|下蹲 4 秒、底部停 2 秒，用慢速補重量。|膝蓋不舒服>改坐椅深蹲，蹲到不痛的高度;腳跟浮起>站寬一點\nkrdl|leg|kb||1|壺鈴羅馬尼亞硬舉|KB Romanian Deadlift|3,12,15,60,w,6,6,0|ham,glute|erec|kdl,dbrdl,kslrdl|雙手握壺鈴在大腿前，膝微彎。|臀部往後推，壺鈴沿腿下滑，再夾臀站直。|下去 4 秒，後側拉緊就停。|變成彎腰撿東西>背打直，是臀部在移動;膝蓋越彎越多>固定角度\ncalf|leg|bw||1|站姿提踵|Calf Raise|3,15,20,45,bw,0,0,0|calf||slcalf,dbcalf,secalf|前腳掌踩在階梯邊緣，手扶牆或扶手。|踮到最高，再讓腳跟沉到比階梯低。|頂端停 1 秒，下放 3 秒。|只做一半>寧可少幾下也要到頂到底;腳踝往外翻>重心壓在大拇趾和第二趾\nfsq|leg|bb|GN|3|槓鈴前蹲|Front Squat|3,5,8,120,w,20,15,2.5|quad|glute,abs,erec|bsq,gsq,hack|槓靠在肩膀前側，手肘抬高朝前，雙腳與肩同寬。|上身保持直立往下蹲，再站起。|下蹲 3 秒，手肘不往下掉。|手腕痛>改交叉手或用助力帶;手肘掉下來槓往前滾>減重，挺胸\nhack|leg|mc|GN|2|哈克深蹲|Hack Squat|3,8,12,90,w,20,10,5|quad|glute|legpress,smsq,gsq|背和肩貼好靠墊，雙腳踩在踏板中段，與肩同寬。|解開安全鎖，往下蹲到能控制的深度再推起。|下蹲 3 秒，頂端膝蓋不鎖死。|膝蓋壓力大>腳往前移一點、蹲淺一點;臀部離墊>減少深度\nsmsq|leg|mc|GN|1|史密斯深蹲|Smith Machine Squat|3,8,12,90,w,20,10,5|quad,glute|ham|hack,legpress,bsq|槓放在上背，雙腳比槓稍微前面一點，先設安全擋。|轉開掛勾，往下蹲再站起。|下蹲 3 秒，重心在全腳掌。|腳太前面腰被推彎>往後收一點;沒設安全擋>每次先確認\ndbrdl|leg|db|G|1|啞鈴羅馬尼亞硬舉|DB Romanian Deadlift|3,8,12,90,w,12,6,2|ham,glute|erec,forearm|rdl,krdl,legcurl|啞鈴在大腿前，雙腳與髖同寬，膝微彎。|臀部往後推，啞鈴貼腿下滑，再夾臀站直。|下去 3 秒，過膝一點就回。|啞鈴往前飄>貼著大腿走;抬頭看鏡子>視線跟著身體角度\ndbbss|leg|db|GUN|3|啞鈴保加利亞分腿蹲|DB Bulgarian Split Squat|3,8,10,90,w,8,3,2|quad,glute|ham,gmed|bss,lunge,splitsq|後腳背放在臥推椅上，雙手各拿啞鈴，前腳站穩。|直直往下蹲，前腳用力站起。|下去 3 秒，底部不彈。|膝蓋往內倒>先徒手練到穩;後腳用力推>後腳只是輕輕放著\nwlunge|leg|db|GUN|2|走路弓箭步|Walking Lunge|3,8,12,75,w,6,3,2|quad,glute|ham,gmed|lunge,splitsq,stepup|雙手拿啞鈴站直，前方留約 5 公尺空間。|往前跨大步下蹲，前腳站起後另一腳接著往前。|每步停穩再走下一步。|身體左右搖晃>減重，步伐左右分開;前腳跟離地>步伐放大\nsplitsq|leg|bw|UN|1|原地分腿蹲|Split Squat|3,8,12,45,bw,0,0,0|quad,glute|ham,gmed|stepup,bss,boxsq|一腳前一腳後站開，可扶椅背，後腳跟離地。|身體直直往下，再站起，腳不移動。|下去 3 秒，蹲到不會痛的深度。|兩腳站太近>前後距離加大;膝蓋往內>對準第二根腳趾\nstepup|leg|bw|UN|1|登階|Step-up|3,8,12,45,bw,0,0,0|quad,glute|gmed,calf|splitsq,boxsq,lunge|面對穩固的矮階或踏台，高度先從 15–20 公分開始。|整個腳掌踩上去，用上面那隻腳站直，再慢慢下來。|下來 3 秒，輕輕點地。|後腳蹬地借力>重心先移到上面的腳;踏台太高膝蓋不舒服>降低高度\nboxsq|leg|bw||1|坐椅深蹲|Box Squat|3,8,15,45,bw,0,0,0|glute,quad|ham,abs|wallsit,bridge,bwsq|站在椅子前一小步，雙腳與肩同寬，椅子靠牆。|臀部往後坐，輕輕碰到椅面就站起。|下去 3 秒，小腿盡量垂直。椅子越高越輕鬆。|直接掉到椅子上>墊高椅面，控制到最後;膝蓋一直往前>想著屁股先往後找椅子\nbwsq|leg|bw|N|1|徒手深蹲|Bodyweight Squat|3,12,20,45,bw,0,0,0|quad,glute|ham,abs|boxsq,kgsq,bsqd|雙腳與肩同寬，腳尖微外開，雙手往前平舉。|髖膝一起彎往下坐，再站起。|下蹲 3 秒，全腳掌踩地。|膝蓋內夾>想著膝蓋往小趾方向;腰在底部捲起>蹲淺一點\nwallsit|leg|bw||1|靠牆蹲|Wall Sit|3,20,45,45,sec,0,0,0|quad|glute|boxsq,slraise,legext|背貼牆，雙腳往前一步，與肩同寬。|沿牆往下滑，停在膝蓋舒服的角度撐住。記的是秒數。|平穩呼吸，重心在腳跟。|一開始就蹲到 90 度，膝蓋痛>先停在淺角度;手撐大腿>雙手抱胸\nksumo|leg|kb|N|1|壺鈴相撲深蹲|KB Sumo Squat|3,12,15,60,w,6,6,0|add,glute|quad|sumo,kgsq,kdl|雙腳站比肩寬、腳尖朝外，雙手提壺鈴在身體中間。|直直往下蹲，再夾臀站起。|下蹲 3 秒，底部停 1 秒。|膝蓋往內>往腳尖方向推開;上身往前趴>縮小站距，挺胸\nlatlunge|leg|bw|UN|2|側弓步|Lateral Lunge|3,8,10,45,bw,0,0,0|quad,add|glute,gmed|ksumo,splitsq,bwalk|站直，雙腳併攏，前方淨空。|往側面跨一大步，臀部往後坐，另一腳伸直，再推回。|下去 2–3 秒，腳掌貼地。|膝蓋超出腳尖很多>臀部多往後坐;腳尖朝外>兩腳尖都朝前\nslcurl|leg|bw||2|滑步腿彎舉|Sliding Leg Curl|3,6,12,60,bw,0,0,0|ham|glute,calf|legcurl,bridge,krdl|仰躺屈膝，腳跟踩在毛巾上（光滑地板），先推起臀部。|腳跟慢慢滑出去到腿快伸直，再勾回來。|滑出 3–4 秒，臀部不掉下去。|勾不回來>只做滑出去的階段;腰拱起>夾臀收腹\nmcadd|leg|mc|G|1|機械髖內收|Machine Hip Adduction|3,12,15,60,w,20,15,5|add||ksumo,latlunge,legpress|坐好，膝內側靠墊子，從舒服的寬度開始。|雙膝往中間夾。|停 1 秒，回程 3 秒。|一開始就開到最大>先用小角度適應;彈震開合>配重片不碰撞\nsecalf|leg|mc|G|1|坐姿提踵|Seated Calf Raise|3,12,20,45,w,15,7.5,2.5|calf||calf,dbcalf,slcalf|前腳掌踩在踏板，靠墊壓在大腿靠近膝蓋處。|腳跟往上抬到最高。|停 1 秒，下放 3 秒到完全拉伸。|快速彈跳>每下頂底都停;靠墊壓在膝蓋骨上>往大腿移一點\nslcalf|leg|bw|U|2|單腳提踵|Single-leg Calf Raise|3,8,15,45,bw,0,0,0|calf||calf,dbcalf,secalf|單腳前腳掌踩在階梯邊緣，手扶牆。|踮到最高，再慢慢沉到底。|頂端停 1 秒，下放 3 秒。|膝蓋彎來彎去借力>膝蓋固定微彎;手用力撐牆>手指輕扶就好\ndbcalf|leg|db|G|1|啞鈴提踵|DB Calf Raise|3,12,20,45,w,12,6,2|calf|forearm|calf,secalf,slcalf|雙手拿啞鈴，前腳掌踩在踏板邊緣。|踮到最高再沉到底。|頂端停 1 秒，下放 3 秒。|重量太重站不穩>一手拿啞鈴、一手扶;只做小幅度>減重\ntib|leg|bw||1|靠牆勾腳尖|Tibialis Raise|3,12,20,30,bw,0,0,0|tib||calf,slcalf,treadinc|臀部靠牆，腳跟離牆約一個腳掌到兩個腳掌，膝伸直。|腳尖往小腿方向勾起。|停 1 秒，慢慢放下。|膝蓋彎曲幫忙>腿保持伸直;太輕鬆>腳跟離牆再遠一點\nbsqd|leg|bd|N|1|彈力帶深蹲|Band Squat|3,12,20,60,bw,0,0,0|quad,glute|abs|kgsq,bwsq,boxsq|雙腳踩住帶子，兩端拉到肩膀前固定。|往下蹲再站起，站越直阻力越大。|下蹲 3 秒，站直停 1 秒夾臀。|帶子滑出腳底>踩在腳掌中間並穿鞋;膝蓋被帶子拉進來>主動往外推\nbrdl|leg|bd||1|彈力帶羅馬尼亞硬舉|Band RDL|3,12,20,45,bw,0,0,0|ham,glute|erec|krdl,dbrdl,kdl|雙腳踩住帶子，雙手握住兩端，膝微彎。|臀部往後推，再往前夾臀站直。|下去 3 秒，站直停 1 秒。|站直沒有張力>手握短一點;背圓>胸口打開\ntke|leg|bd|U|1|彈力帶末端伸膝|Terminal Knee Extension|3,15,20,30,bw,0,0,0|quad||slraise,legext,wallsit|帶子固定在膝蓋高度，套在膝窩後方，面向固定點站。|膝蓋從微彎慢慢伸直，收緊大腿前側。|伸直停 2 秒，慢慢彎回。|猛力往後頂>速度放慢;帶子太緊>站近一點\nslraise|leg|bw|U|1|直腿抬高|Straight Leg Raise|3,10,15,30,bw,0,0,0|quad,hipf|abs|tke,wallsit,legext|仰躺，一腳彎曲踩地，另一腳伸直、腳尖朝上。|先繃緊大腿，再抬到另一膝的高度。|停 2 秒，慢慢放下。|膝蓋彎掉>先繃緊再抬;腰拱起>肚子輕輕收緊\nswing|full|kb||2|壺鈴擺盪|KB Swing|3,15,20,60,w,6,6,0|glute,ham|erec,abs,trap|kdl,khp,cpull|壺鈴放在身前一步，屈髖握住，背打直。|壺鈴往後帶過兩腿間，髖部快速往前伸，讓它盪到胸口高度。|頂端站直夾臀，落下時等它靠近身體才屈髖。|變成深蹲＋前平舉>膝蓋少彎，力量來自髖;頂端往後仰>站直就停\nthruster|full|db|GN|2|啞鈴推舉深蹲|DB Thruster|3,10,12,90,w,8,3,1|quad,fdelt|glute,tri,abs|kthr,dbcp,gsq|啞鈴放在肩膀上，雙腳與肩同寬。|蹲下後站起，順勢把啞鈴推過頭頂。|啞鈴回到肩膀後再開始下一次下蹲。|站起和推舉分開>站直的瞬間就接著推;腳跟離地>蹲淺一點\nburpee|full|bw|NJ|3|波比跳|Burpee|3,8,12,60,bw,0,0,0|quad,chest|fdelt,abs,glute,tri|wburpee,climber,stepjack|站直，前後淨空，穿有緩衝的鞋。|蹲下手撐地，雙腳往後跳成平板，再跳回來站起輕跳。|落地膝蓋微彎、聲音放輕。|平板時腰塌下去>先收腹再往後跳;喘到姿勢跑掉>改走步版\nfarmer|full|db|G|1|農夫走路|Farmer Carry|3,30,45,60,sec,16,8,2|forearm,trap|abs,obl,glute|kfarmer,shrug,hang|雙手各提一顆重啞鈴，挺胸收腹。|小步穩穩往前走。記的是秒數。|肩膀往下壓，身體不左右晃。|駝背往前趕>放慢、站高;手先沒力>減重或分段放下\nkfarmer|full|kb||1|壺鈴農夫走路|KB Farmer Carry|3,30,45,45,sec,6,6,0|forearm,trap|abs,obl|farmer,ksuit,hang|兩手各提一顆壺鈴，6 公斤和 4 公斤時每組左右交換。|小步走或原地踏步。記的是秒數。|挺胸、肩膀放低，呼吸平穩。|身體往重的一側歪>頭頂往上長高;聳肩>先沉肩再出發\nkclean|full|kb|U|3|壺鈴單手上搏推舉|KB Clean & Press|3,6,10,60,w,6,4,0|glute,fdelt|ham,tri,trap,abs|kthr,kpress,swing|壺鈴在兩腳間，屈髖單手握住，背打直。|髖部伸展把壺鈴帶到肩膀，再推過頭頂。|先回到肩膀，再放回兩腿間。|壺鈴撞到前臂>手貼近身體，讓壺鈴繞著手轉;用手硬拉>先練擺盪\nwburpee|full|bw|N|1|走步波比|Step-back Burpee|3,6,12,60,bw,0,0,0|quad,abs|chest,fdelt,glute|burpee,inch,stepjack|站直，手邊可放一張穩固椅子，撐高比較輕鬆。|彎下手撐地（或撐椅），雙腳一步步往後走成平板，再走回來站起。|不跳，每一步都踩穩。|彎腰圓背>先屈膝再撐地;太喘>每下站直深呼吸一次\nksnatch|full|kb|U|3|壺鈴抓舉|KB Snatch|3,6,10,75,w,6,4,0|glute,fdelt|ham,trap,erec|kclean,swing,khp|壺鈴在身前，屈髖單手握住，頭頂上方淨空。|像擺盪一樣伸髖，順勢把壺鈴帶過頭頂，手掌穿過去停住。|頂端停 1 秒，再順著路徑放下。|壺鈴翻過來打到手腕>手往上「穿」而不是翻;還沒會擺盪就做>先練擺盪與上搏\nkthr|full|kb|N|2|壺鈴推舉深蹲|KB Thruster|3,8,12,60,w,6,4,0|quad,fdelt|glute,tri,abs|thruster,kclean,kpress|雙手捧壺鈴在胸前，雙腳與肩同寬。|蹲下後站起，順勢把壺鈴推過頭頂。|回到胸前後再蹲，節奏穩定。|推的時候拱腰>站直夾臀再推;膝蓋不舒服>改成只蹲四分之一\ntgu|full|kb|U|3|土耳其起立|Turkish Get-up|3,1,3,90,w,4,4,0|abs,fdelt|glute,obl,quad|kpress,khkp,sideplank|仰躺，同側手把壺鈴舉直、同側膝彎起。先徒手練熟流程。|依序撐到手肘、手掌、抬髖、跪姿、站起，再照原路回去。|每個姿勢停 1–2 秒，眼睛看著壺鈴。|手臂彎曲>減重，手肘鎖直;趕著站起來>每一段都停穩再往下一段\njack|full|bw|J|1|開合跳|Jumping Jack|3,20,40,30,sec,0,0,0|calf,sdelt|gmed,quad|stepjack,highknee,jrope|站直，雙手放身側，穿有緩衝的鞋。|雙腳跳開同時雙手過頭，再跳回。記的是秒數。|前腳掌輕輕落地，膝微彎。|落地很重>跳低一點;膝蓋或腳踝不舒服>改踏步版\nstepjack|full|bw||1|踏步開合|Step Jack|3,30,60,30,sec,0,0,0|gmed,sdelt|quad,calf|jack,highknee,treadinc|站直，雙手放身側。|一腳往側面踏出，雙手同時過頭，收回換另一腳。記的是秒數。|不跳，保持穩定節奏。|手只抬一半>帶到頭頂，心跳才上得來;身體往側倒>步伐小一點\nhighknee|full|bw||1|原地抬膝|Marching High Knees|3,30,60,30,sec,0,0,0|hipf|abs,quad,calf|stepjack,climber,treadinc|站直，手肘彎 90 度。|膝蓋輪流抬到髖部高度，手跟著擺。記的是秒數。|用踏的就好，想更喘再加快。|身體往後仰>站高、收腹;抬膝越來越低>放慢但抬到位\ninch|full|bw||1|毛毛蟲|Inchworm|3,5,8,45,bw,0,0,0|abs|ham,fdelt,chest|wburpee,plank,bearc|站直，雙腳與髖同寬。|前彎手撐地（膝可彎），手往前走到平板，再走回來站起。|平板停 1 秒，慢慢走。|腿後側太緊>膝蓋彎多一點;腰塌>手不要走那麼遠\nbearc|full|bw||2|熊爬|Bear Crawl|3,20,40,45,sec,0,0,0|abs,fdelt|quad,serr|bearhold,climber,inch|四足姿勢，膝蓋離地約 3 公分。|對側手腳同時小步往前爬，再往後退。記的是秒數。|背像桌面一樣平，步伐小。|屁股翹高搖擺>膝蓋放低、步伐縮小;手腕痠>縮短秒數\njrope|full|bw|J|2|跳繩|Jump Rope|3,30,60,45,sec,0,0,0|calf|forearm,quad,abs|jack,highknee,stepjack|繩長約到胸口，手肘貼近身體，穿跑鞋。|用手腕甩繩，雙腳小跳過去。記的是秒數。|離地約 2 公分，前腳掌輕落地。|跳太高>只要繩子過得去就好;膝蓋或小腿痛>改踏步開合\nrower|full|mc|G|1|划船機|Rowing Machine|3,120,300,90,sec,0,0,0|lat,quad|rhom,glute,ham,erec|bike,treadinc,crow|腳固定在踏板，背打直，手臂伸直握把。|先用腿推，再後仰一點、手拉到肚子；回去順序相反。記的是秒數。|推快回慢，回程約是推的兩倍時間。|手先拉腿才推>口令「腿、身、手」;駝背>坐在坐骨上，胸口打開\nbike|full|mc|G|1|飛輪|Stationary Bike|1,600,1200,60,sec,0,0,0|quad|glute,ham,calf|rower,treadinc,highknee|座椅高度調到踩到最低點時膝蓋微彎。|穩定踩踏，維持能說短句的強度。記的是秒數。|最後 2 分鐘降阻力緩和。|座椅太低膝蓋不舒服>調高一格;身體左右搖>減阻力或調低一點座椅\ntreadinc|full|mc|G|1|坡度快走|Incline Walk|1,600,1200,60,sec,0,0,0|glute,calf|ham,quad|bike,rower,stepjack|跑步機坡度先設 3–5%，夾上安全夾。|挺胸快走，手自然擺動。記的是秒數。|強度抓在會喘但還能說話，最後 2 分鐘降坡度。|手一直抓扶手>降坡度或速度;上身往前趴>站高、步伐縮小\ndbcp|full|db|G|3|啞鈴上搏推舉|DB Clean & Press|3,8,10,90,w,8,3,1|glute,fdelt|ham,tri,trap,abs|kclean,thruster,pushpress|啞鈴在大腿旁，屈髖預備，背打直。|伸髖把啞鈴帶到肩膀，再推過頭頂。|先回肩膀，再回大腿旁。|用手臂彎舉上來>力量從髖部出來;推的時候後仰>減重、夾臀\npclean|full|bb|G|3|槓鈴瞬發上搏|Power Clean|4,3,5,150,w,25,15,2.5|glute,quad|trap,ham,erec,forearm|kclean,swing,dl|硬舉起始姿勢，槓貼近小腿。建議先請會的人看過動作。|槓過膝後快速伸髖，聳肩下蹲，用肩膀前側接住槓。|站穩後把槓放回，每下重新就位。|用手臂提早拉>手臂放鬆到髖部伸直後;接槓時手肘朝下>快速把手肘往前送";
 // ====== 設定 ======
-var LIFF_ID = '2013131756-MPDJ85SF';
-var API = 'https://script.google.com/macros/s/AKfycbwRacWUJZ2htkYhAhdsJ87IS1D09cgpgGWtKd2A1a8uuVM115zx496tgaWDjWQLMERO/exec';
-
-// ====== 動作庫 ======
-// eq：bb 槓鈴 / db 啞鈴 / cb 滑輪 / mc 機械 / kb 壺鈴 / bw 徒手；t：w 記重量、bw 記次數、sec 記秒數
-// so / sf：彥鋒 / 老婆 第一次的建議重量；inc：全部組數做到上限後，下次加多少
-var CATS = [['chest','胸'],['back','背'],['shoulder','肩'],['leg','腿'],['full','全身']];
-var EQ = {bb:'槓鈴',db:'啞鈴',cb:'滑輪',mc:'機械',kb:'壺鈴',bw:'徒手'};
-var HOME_EQ = {kb:1,bw:1};
-function L(cat,k,n,en,eq,sets,lo,hi,rest,t,so,sf,inc,tip,alt,q){return{cat:cat,k:k,n:n,en:en,eq:eq,sets:sets,lo:lo,hi:hi,rest:rest,t:t,so:so,sf:sf,inc:inc,tip:tip,alt:alt,q:q};}
-var LIB = [
- // ---- 胸 ----
- L('chest','bp','槓鈴臥推','Bench Press','bb',3,6,8,120,'w',20,15,2.5,'肩胛骨往後下收、雙腳踩穩。槓慢慢降到胸口（約乳頭線），手肘約 45 度，推起時不聳肩、屁股不離椅。一定要設安全槓或找人保護。','啞鈴臥推','槓鈴臥推 教學'),
- L('chest','ibp','上斜槓鈴臥推','Incline Bench Press','bb',3,6,8,120,'w',20,15,2.5,'椅背調 30–45 度，槓降到鎖骨下方的上胸，手肘不要過度外開。練上胸。','上斜啞鈴臥推','上斜臥推 教學'),
- L('chest','dbp','啞鈴臥推','Dumbbell Bench Press','db',3,8,12,90,'w',12,4,2,'肩胛骨夾緊，啞鈴降到胸口兩側，手肘約 45 度，推起時兩顆啞鈴往中間靠。','伏地挺身','啞鈴臥推 教學'),
- L('chest','idbp','上斜啞鈴臥推','Incline DB Press','db',3,8,12,90,'w',10,4,2,'椅背 30–45 度，啞鈴從上胸兩側推起，頂端不要互撞。','上斜伏地挺身','上斜啞鈴臥推 教學'),
- L('chest','fly','啞鈴飛鳥','Dumbbell Fly','db',3,10,12,60,'w',6,3,1,'手肘微彎固定，像抱大樹一樣往兩側打開到胸口有拉伸感，再用胸肌夾回來。重量要輕。','滑輪夾胸','啞鈴飛鳥 教學'),
- L('chest','cfly','滑輪夾胸','Cable Fly','cb',3,12,15,60,'w',10,5,2.5,'站在滑輪中間，身體微前傾，手肘微彎往前下方夾，最後停 1 秒擠胸。','啞鈴飛鳥','滑輪夾胸 教學'),
- L('chest','mcp','機械胸推','Machine Chest Press','mc',3,10,12,75,'w',25,10,5,'座椅調到握把在胸口高度，背貼椅背推出，回來時慢慢放，不要讓重量片撞到。','啞鈴臥推','機械胸推 教學'),
- L('chest','dip','雙槓撐體','Dips','bw',3,6,12,90,'bw',0,0,0,'身體微前傾練胸，降到上臂約與地面平行就推起。肩膀會痛就不要做太深。','跪姿伏地挺身','雙槓撐體 教學'),
- L('chest','pu','伏地挺身','Push-up','bw',3,8,15,60,'bw',0,0,0,'手略寬於肩，頭到腳一直線，胸口降到離地約一個拳頭再推起。做不到 8 下就改跪姿。','跪姿伏地挺身','伏地挺身 正確姿勢'),
- L('chest','kpu','跪姿伏地挺身','Knee Push-up','bw',3,8,15,60,'bw',0,0,0,'膝蓋著地，膝到頭一直線，胸口慢慢降到快碰地再推起。輕鬆做到 15 下就改一般伏地挺身。','手撐桌子伏地挺身','跪姿伏地挺身 教學'),
- L('chest','kfp','壺鈴地板臥推','KB Floor Press','kb',3,10,15,60,'w',6,4,0,'躺在地上屈膝，壺鈴握在胸口上方，上臂碰地就推起，一次一手或雙手都可以。次數為每邊。','伏地挺身','壺鈴地板臥推'),
- L('chest','dpu','下斜伏地挺身','Decline Push-up','bw',3,6,12,60,'bw',0,0,0,'腳放在椅子上、手撐地，身體一直線往下推，練上胸和肩膀，比一般伏地挺身難。','伏地挺身','下斜伏地挺身 教學'),
- // ---- 背 ----
- L('back','dl','槓鈴硬舉','Deadlift','bb',3,5,6,150,'w',40,20,5,'槓在腳掌中間，臀部往後、背打直抓槓，腳推地把槓沿著腿拉起，站直時夾臀不後仰。','啞鈴羅馬尼亞硬舉','硬舉 教學'),
- L('back','bbrow','槓鈴划船','Barbell Row','bb',3,8,10,90,'w',30,15,2.5,'膝微彎、上身前傾約 45 度，背打直，把槓拉到肚臍，手肘往後不是往外。','啞鈴單手划船','槓鈴划船 教學'),
- L('back','lpd','滑輪下拉','Lat Pulldown','cb',3,10,12,90,'w',30,15,2.5,'握距略寬於肩，挺胸，把槓拉到上胸，想像手肘往下往後插進口袋。回去時慢慢放。','彈力帶輔助引體向上','滑輪下拉 教學'),
- L('back','crow','滑輪坐姿划船','Seated Cable Row','cb',3,10,12,90,'w',25,15,2.5,'挺胸坐直，先把肩胛骨往後夾，再把手肘拉到肋骨旁。身體不前後晃，回去時慢慢放。','啞鈴單手划船','坐姿划船 教學'),
- L('back','pullup','引體向上','Pull-up','bw',3,3,8,120,'bw',0,0,0,'正手握略寬於肩，先把肩膀往下壓再拉，下巴過槓，下放要慢。拉不起來就用彈力帶輔助或先做滑輪下拉。','滑輪下拉','引體向上 教學'),
- L('back','dbrow','啞鈴單手划船','One-arm DB Row','db',3,10,12,60,'w',14,6,2,'同側手和膝撐在椅子上，背打平，把啞鈴拉到腰側，停一下再慢慢放。次數為每邊。','壺鈴單手划船','啞鈴單手划船 教學'),
- L('back','sapd','直臂下拉','Straight-arm Pulldown','cb',3,12,15,60,'w',15,7.5,2.5,'站姿身體微前傾，手臂幾乎打直，從頭頂前方把繩索／槓壓到大腿前，感覺背闊肌在出力。','彈力帶直臂下拉','直臂下拉 教學'),
- L('back','krow','壺鈴單手划船','KB One-arm Row','kb',3,12,15,60,'w',6,4,0,'同側手和膝撐在椅子上，背打平，把壺鈴拉到腰側，停一下再慢慢放。次數為每邊。','彈力帶划船','壺鈴單手划船'),
- L('back','superman','超人式','Superman','bw',3,10,15,45,'bw',0,0,0,'趴在地上，手腳同時抬離地面，停 2 秒再放下，練下背和臀部。','鳥狗式','超人式 背部訓練'),
- L('back','invrow','反向划船','Inverted Row','bw',3,6,12,60,'bw',0,0,0,'躺在穩固的桌子或史密斯架下，抓住邊緣，身體打直把胸口拉向桌緣。腳越靠前越難。','彈力帶划船','反向划船 教學'),
- L('back','khp','壺鈴高拉','KB High Pull','kb',3,10,12,60,'w',6,4,0,'雙腳與肩同寬，從兩腿間用髖部力量把壺鈴拉到胸口，手肘往上往外，練上背和斜方肌。','壺鈴單手划船','壺鈴高拉'),
- // ---- 肩 ----
- L('shoulder','ohp','槓鈴站姿肩推','Overhead Press','bb',3,6,8,120,'w',20,10,2.5,'夾緊核心和臀部，槓從鎖骨推到頭頂正上方，推的時候頭稍往後讓槓直直上去，不要後仰拱腰。','坐姿啞鈴肩推','槓鈴肩推 教學'),
- L('shoulder','dbsp','坐姿啞鈴肩推','Seated DB Press','db',3,8,12,90,'w',10,3,2,'背靠椅背坐直，啞鈴從耳朵高度往上推到手臂快打直，下放時慢慢回到耳朵高度。','機械肩推','啞鈴肩推 教學'),
- L('shoulder','lat','啞鈴側平舉','Lateral Raise','db',3,12,15,60,'w',5,2,1,'手肘微彎，往兩側抬到與肩同高，想像把啞鈴往外推而不是往上甩，不聳肩。重量寧輕勿重。','滑輪側平舉','啞鈴側平舉 教學'),
- L('shoulder','front','啞鈴前平舉','Front Raise','db',3,10,12,60,'w',5,2,1,'手臂微彎往前抬到與肩同高，身體不要往後仰借力。','壺鈴前平舉','前平舉 教學'),
- L('shoulder','rfly','俯身反向飛鳥','Rear Delt Fly','db',3,12,15,60,'w',4,2,1,'上身前傾、背打直，手肘微彎往兩側打開，練後三角，避免圓肩。','滑輪臉拉','反向飛鳥 教學'),
- L('shoulder','facepull','滑輪臉拉','Face Pull','cb',3,12,15,60,'w',15,7.5,2.5,'繩索調到眼睛高度，往臉的方向拉，手肘高、最後雙手往外轉，練後肩和改善姿勢。','俯身反向飛鳥','滑輪臉拉 教學'),
- L('shoulder','clat','滑輪側平舉','Cable Lateral Raise','cb',3,12,15,60,'w',5,2.5,2.5,'滑輪在最低點，單手從身體另一側往外上方抬到與肩同高。次數為每邊。','啞鈴側平舉','滑輪側平舉 教學'),
- L('shoulder','mcsp','機械肩推','Machine Shoulder Press','mc',3,10,12,75,'w',20,10,5,'座椅調到握把在肩膀高度，背貼椅背推上去，不要鎖死手肘。','坐姿啞鈴肩推','機械肩推 教學'),
- L('shoulder','kpress','壺鈴單手肩推','KB One-arm Press','kb',3,8,12,60,'w',6,4,0,'壺鈴從肩膀推到頭頂，手臂伸直，核心夾緊不後仰。次數為每邊。','坐姿肩推','壺鈴肩推 教學'),
- L('shoulder','pike','派克伏地挺身','Pike Push-up','bw',3,6,10,60,'bw',0,0,0,'屁股抬高成倒 V，頭往雙手中間的地板降，練肩膀。','手撐椅子的派克推','派克伏地挺身'),
- L('shoulder','klat','壺鈴側平舉','KB Lateral Raise','kb',3,12,15,60,'w',4,4,0,'用 4 kg 壺鈴，手肘微彎往兩側抬到與肩同高，慢慢放下。單手做也可以。','彈力帶側平舉','側平舉 教學'),
- L('shoulder','kfront','壺鈴前平舉','KB Front Raise','kb',3,10,12,60,'w',6,4,0,'雙手握壺鈴把手，手臂微彎往前抬到與肩同高，身體不後仰。','啞鈴前平舉','壺鈴前平舉'),
- L('shoulder','krfly','壺鈴俯身反向飛鳥','KB Rear Delt Fly','kb',3,12,15,60,'w',4,4,0,'上身前傾、背打直，單手拿 4 kg 壺鈴往側邊打開，練後肩。次數為每邊。','俯身 Y 字上舉','反向飛鳥 教學'),
- // ---- 腿 ----
- L('leg','bsq','槓鈴背蹲','Barbell Back Squat','bb',3,6,8,120,'w',20,15,2.5,'槓放在上背，腳與肩同寬、腳尖微外八。吸氣收緊核心，臀部往後坐，蹲到大腿約與地面平行，膝蓋跟腳尖同方向。請設好深蹲架安全槓。','高腳杯深蹲','槓鈴深蹲 教學'),
- L('leg','rdl','槓鈴羅馬尼亞硬舉','Romanian Deadlift','bb',3,8,10,120,'w',30,15,5,'膝蓋微彎固定，臀部往後推，槓貼著大腿往下滑，大腿後側有拉伸感（約膝蓋下方）就站起。背全程打直。','啞鈴羅馬尼亞硬舉','羅馬尼亞硬舉 教學'),
- L('leg','hipthrust','槓鈴臀推','Hip Thrust','bb',3,8,12,90,'w',30,20,5,'上背靠在椅子邊緣，槓放在髖部（墊護墊），腳跟出力把臀部推高到身體一直線，頂端夾臀 1 秒。','臀橋','臀推 教學'),
- L('leg','legpress','腿推機','Leg Press','mc',3,10,12,90,'w',60,30,10,'腳與肩同寬踩在踏板中間，膝蓋往胸口方向降到約 90 度再推回，不要鎖死膝蓋、下背不離椅。','高腳杯深蹲','腿推機 教學'),
- L('leg','legext','腿屈伸','Leg Extension','mc',3,12,15,60,'w',20,10,5,'坐好、腳踝勾住滾筒，把小腿往上踢到伸直，頂端停 1 秒再慢慢放，練大腿前側。','徒手靠牆蹲','腿屈伸 教學'),
- L('leg','legcurl','腿彎舉','Leg Curl','mc',3,12,15,60,'w',20,10,5,'滾筒在腳踝後方，把腳跟往屁股方向勾，慢慢放回，練大腿後側。','臀橋','腿彎舉 教學'),
- L('leg','gsq','啞鈴高腳杯深蹲','Goblet Squat','db',3,10,12,90,'w',16,6,2,'雙手捧住啞鈴在胸前，手肘在膝蓋內側。下蹲 3 秒、起身 1 秒，蹲到大腿平行。','徒手深蹲','高腳杯深蹲 教學'),
- L('leg','lunge','啞鈴反向弓箭步','Reverse Lunge','db',3,8,10,60,'w',8,3,2,'雙手各拿啞鈴，一腳往後跨一大步，後膝降到快碰地，前腳腳跟出力站回。次數為每腳。','徒手弓箭步','反向弓箭步 教學'),
- L('leg','bss','保加利亞分腿蹲','Bulgarian Split Squat','kb',3,8,12,60,'w',6,4,0,'後腳背放在椅子上，前腳往前一大步，身體垂直往下蹲。可手持壺鈴，徒手就填 0。次數為每腳。','原地弓箭步','保加利亞分腿蹲 教學'),
- L('leg','kgsq','壺鈴高腳杯深蹲','KB Goblet Squat','kb',3,12,15,60,'w',6,6,0,'雙手捧壺鈴在胸前，下蹲 3 秒慢慢降、起身 1 秒。壺鈴太輕就用慢速度增加難度。','徒手深蹲','壺鈴高腳杯深蹲'),
- L('leg','krdl','壺鈴羅馬尼亞硬舉','KB Romanian Deadlift','kb',3,12,15,60,'w',6,6,0,'雙手握壺鈴，膝蓋微彎，臀部往後推、壺鈴貼腿往下，大腿後側有拉伸感就站起。','徒手早安體前屈','壺鈴硬舉 教學'),
- L('leg','bridge','臀橋','Glute Bridge','bw',3,12,15,45,'bw',0,0,0,'躺平屈膝，腳跟出力把臀部推高，到膝、髖、肩一直線，頂端夾臀停 1 秒。進階可放壺鈴在腹部。','單腳臀橋','臀橋 教學'),
- L('leg','calf','站姿提踵','Calf Raise','bw',3,15,20,45,'bw',0,0,0,'前腳掌踩在階梯邊緣，腳跟往下沉到底再踮到最高，停 1 秒。','坐姿提踵','提踵 小腿訓練'),
- // ---- 全身 ----
- L('full','swing','壺鈴擺盪','KB Swing','kb',3,15,20,60,'w',6,6,0,'髖關節往後推（像用屁股關車門），再用臀部往前爆發把壺鈴盪到胸口高度。手只是掛著，不是用手舉。','壺鈴硬舉','壺鈴擺盪 教學'),
- L('full','thruster','啞鈴推舉深蹲','DB Thruster','db',3,10,12,90,'w',8,3,1,'啞鈴扛在肩上蹲下，起身的力量順勢把啞鈴推過頭頂，一氣呵成。心肺負荷大。','壺鈴推舉深蹲','啞鈴 thruster 教學'),
- L('full','burpee','波比跳','Burpee','bw',3,8,12,60,'bw',0,0,0,'蹲下手撐地、雙腳往後跳成平板、（可加伏地挺身）、跳回、站起跳躍。膝蓋不舒服就不要跳，用走的。','不跳的波比','波比跳 教學'),
- L('full','farmer','農夫走路','Farmer Carry','db',3,30,45,60,'sec',16,8,2,'雙手各提一顆重啞鈴（或壺鈴），挺胸收腹、肩膀往下壓，穩穩走。記的是秒數。','壺鈴農夫走路','農夫走路 教學'),
- L('full','kfarmer','壺鈴農夫走路','KB Farmer Carry','kb',3,30,45,45,'sec',6,6,0,'雙手各提壺鈴，挺胸、不聳肩，小步穩穩走或原地踏步。記的是秒數。','原地高抬腿','農夫走路'),
- L('full','plank','平板撐','Plank','bw',3,30,60,45,'sec',0,0,0,'手肘在肩膀正下方，頭到腳跟一直線。收腹、夾臀，不塌腰也不翹屁股，正常呼吸。','跪姿平板撐','平板支撐 正確姿勢'),
- L('full','kplank','跪姿平板撐','Knee Plank','bw',3,20,40,45,'sec',0,0,0,'手肘在肩膀正下方，膝蓋著地，膝到頭一直線，收腹不塌腰。','靠牆平板撐','跪姿平板撐'),
- L('full','climber','登山者','Mountain Climber','bw',3,20,40,45,'sec',0,0,0,'平板支撐姿勢，左右膝輪流快速往胸口帶，屁股不要翹高。記的是秒數。','慢速登山者','登山者 運動'),
- L('full','bug','死蟲','Dead Bug','bw',3,8,12,45,'bw',0,0,0,'躺平、腰貼地，手舉向天花板、膝蓋 90 度。對側手腳慢慢伸直再收回，腰不能離地。次數為每邊。','只動腳的死蟲','死蟲 核心訓練'),
- L('full','kclean','壺鈴單手上搏推舉','KB Clean & Press','kb',3,6,10,60,'w',6,4,0,'壺鈴從兩腳間用髖部力量上搏到肩膀，再推過頭頂。動作熟練前先放慢。次數為每邊。','壺鈴單手肩推','壺鈴 clean and press')
-];
-var LIBK = {}; LIB.forEach(function(e){LIBK[e.k]=e;});
-var NAME={owner:'彥鋒',family:'老婆'}, HEIGHT={owner:172,family:170};
+var LIFF_ID='2013131756-MPDJ85SF';
+var API='https://script.google.com/macros/s/AKfycbwRacWUJZ2htkYhAhdsJ87IS1D09cgpgGWtKd2A1a8uuVM115zx496tgaWDjWQLMERO/exec';
+var PHASE=1, VER='2.1';
+var CATS=[['chest','胸'],['back','背'],['shoulder','肩'],['arm','手臂'],['core','核心'],['glute','臀'],['leg','腿'],['full','全身']];
+var EQ={bb:'槓鈴',db:'啞鈴',cb:'滑輪',mc:'機械',kb:'壺鈴',bw:'徒手',bd:'彈力帶'}, LV=['','新手','中階','進階'];
+// ====== 動作庫：一行一個動作 ======
+var LIBK={}, LIB=RAW.split('\n').map(function(l){
+  var r=l.split('|'),s=r[7].split(','),f=r[3];
+  var e={k:r[0],cat:r[1],eq:r[2],gym:f.indexOf('G')>=0,uni:f.indexOf('U')>=0,knee:f.indexOf('N')>=0||f.indexOf('J')>=0,lv:+r[4],n:r[5],en:r[6],sets:+s[0],lo:+s[1],hi:+s[2],rest:+s[3],t:s[4],so:+s[5],sf:+s[6],inc:+s[7],
+    pri:r[8].split(','),sec:r[9]?r[9].split(','):[],alt:r[10].split(','),prep:r[11],act:r[12],ctrl:r[13],err:r[14].split(';').map(function(x){return x.split('>');})};
+  e.find=(e.n+' '+e.en+' '+EQ[e.eq]+' '+catName(e.cat)+' '+e.pri.concat(e.sec).map(function(m){return MUS[m];}).join(' ')).toLowerCase();
+  return LIBK[e.k]=e;});
 function catName(c){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===c)return CATS[i][1];return c;}
+function homeOK(e){return !e.gym&&(e.eq==='kb'||e.eq==='bw'||e.eq==='bd');}
 function hasW(e){return e.t==='w'||(e.t==='sec'&&!!(e.so||e.sf));}
-function exStart(e,r){return r==='family'?e.sf:e.so;}
+function unit(e){return e.t==='sec'?'秒':'下';}
+function spec(e){return e.sets+' 組 × '+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+' '+unit(e)+(e.uni?'（每邊）':'');}
+function restTxt(s){return s>=60?(Math.round(s/6)/10)+' 分':s+' 秒';}
+function video(e){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(e.n+' 教學 '+e.en);}
 
-// ====== 狀態 ======
-var st={me:null,view:null,data:null,place:'gym',cat:'chest',sel:[],w:null,adding:false,token:null,demo:/demo=1/.test(location.search)};
-function $(id){return document.getElementById(id);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function toast(m,ms){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},ms||2200);}
-function ls(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null;}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+// ====== 狀態與工具 ======
+var st={me:null,view:null,data:null,tab:'train',place:'gym',q:'',cat:'all',eq:'',fav:false,knee:false,easy:false,mus:'',sel:[],w:null,ed:null,hist:null,histAt:0,hv:'list',pk:'',pm:'',pref:{fav:[],band:false,intro:false},dirty:{},sync:false,demo:/[?&]demo=1/.test(location.search),token:null,st:null,stack:[]};
+var A={};   // 所有按鈕動作
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m,ms){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},ms||2400);}
+function ls(k,v){if(st.demo)k='demo_'+k;try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null;}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function today(){return new Date(Date.now()+288e5).toISOString().slice(0,10);}   // 台灣日期
+function num(v,max){v=parseFloat(v);return isFinite(v)?Math.max(0,Math.min(max,Math.round(v*100)/100)):0;}
+function other(r){return r==='owner'?'family':'owner';}
+function pname(r){return (st.data&&st.data[r]&&st.data[r].name)||(r===st.me?'我':'另一半');}
+function b(a,v,txt,cls,extra){return '<button data-a="'+a+'"'+(v==null?'':' data-v="'+esc(v)+'"')+' class="'+(cls==null?'mini':cls)+'"'+(extra||'')+'>'+txt+'</button>';}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('[data-a]');
+  if(!t){if(ev.target.classList&&ev.target.classList.contains('ov')&&!ev.target.hasAttribute('data-keep'))A.close();return;}
+  if(t.disabled)return; if(t.tagName==='A')ev.preventDefault();
+  var f=A[t.getAttribute('data-a')]; if(f)f(t.getAttribute('data-v'),t);
+});
+document.addEventListener('input',function(ev){if(ev.target.id==='q'){st.q=ev.target.value;drawList();}});
+document.addEventListener('change',function(ev){var t=ev.target,s=t.getAttribute&&t.getAttribute('data-set');if(s){s=s.split(',');setV(+s[0],+s[1],s[2],t.value);}if(t.id==='pksel'){st.pk=t.value;st.pt=null;render();}if(t.id==='edn'&&st.ed)st.ed.name=t.value;});
 
+// ====== 連線 ======
+var readyOK,ready=new Promise(function(ok){readyOK=ok;});
 function api(body){
-  if(st.demo) return Promise.resolve(demoApi(body));
-  body.gym=1; body.idToken=st.token;
-  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-   .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error);return j;});
+  if(st.demo)return new Promise(function(ok,no){setTimeout(function(){try{ok(demoApi(body));}catch(e){no(e);}},60);});
+  return ready.then(function(){
+    body.gym=1;body.idToken=st.token;body.st=st.st||'';
+    var c=window.AbortController?new AbortController():null,h=setTimeout(function(){c&&c.abort();},40000);
+    return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c?c.signal:undefined}).then(function(r){clearTimeout(h);return r.text().then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('伺服器暫時沒有回應');}});},function(){clearTimeout(h);throw new Error('連不上網路，請確認訊號後再試');});
+  }).then(function(j){
+    if(j.error){if(j.code==='AUTH')relogin();throw new Error(j.error);}
+    return j;});
 }
+function relogin(){try{if(window.liff&&!liff.isInClient()&&!sessionStorage.getItem('gym_re')){sessionStorage.setItem('gym_re','1');liff.logout();liff.login({redirectUri:location.origin+location.pathname});}}catch(e){}}
 function boot(){
-  if(st.demo){st.token='demo';return load();}
+  if(st.demo){readyOK();return load();}
+  var c=ls('gym_state2');
+  if(c&&c.me){use(c,true);render();}   // 先畫上次的畫面，資料回來再更新
+  if(!window.liff){fail('LINE 元件載入失敗，請檢查網路');return;}
   liff.init({liffId:LIFF_ID}).then(function(){
     if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return;}
-    st.token=liff.getIDToken();load();
-  }).catch(function(e){$('app').innerHTML='<div class="center">LINE 初始化失敗：'+esc(e.message)+'</div>';});
+    st.token=liff.getIDToken();readyOK();load();
+  }).catch(function(e){fail('LINE 初始化失敗：'+e.message);});
 }
+function fail(m){st.sync=false;if(st.data){toast(m+'（先顯示上次的資料）',4000);render();}
+  else $('app').innerHTML='<div class="center">'+esc(m)+'<br><br>'+b('reload',null,'重試','btn gh')+'</div>';}
+A.reload=function(){location.reload();};
 function load(){
+  st.sync=true;
   return api({act:'state'}).then(function(d){
-    st.data=d; st.me=d.me; if(!st.view)st.view=d.me;
-    var sp=ls('gym_place_'+st.me); if(sp)st.place=sp;
-    var w=ls('gym_wip2_'+st.me); if(w&&w.date===d.today)st.w=w;
-    render();
-  }).catch(function(e){$('app').innerHTML='<div class="center">讀取失敗：'+esc(e.message)+'<br><br><button class="btn ghost" onclick="load()">重試</button></div>';});
+    if(st.data&&st.me&&st.me!==d.me){st.w=null;st.sel=[];st.view=null;}
+    if(d.st)st.st=d.st;try{sessionStorage.removeItem('gym_re');}catch(e){}
+    var keep=JSON.parse(JSON.stringify(d));delete keep.st;ls('gym_state2',keep);
+    st.sync=false;use(d,false);
+    if(!busy())render();
+    if(st.w&&!rt.h)resumeRest();
+    if(PHASE>=3&&!st.pref.intro&&!st.w&&!$('ov').innerHTML)A.intro('0');
+    if(PHASE>=2)loadHist();
+  }).catch(function(e){fail('讀取失敗：'+e.message);});
 }
+function busy(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT');}
+function use(d,cached){
+  st.data=d;st.me=d.me;if(!st.view)st.view=d.me;
+  st.place=ls('gym_place_'+st.me)||st.place;
+  if(!st.w){var w=ls('gym_wip2_'+st.me);if(w&&w.ex&&Date.now()-w.start<2592e5){w.ex=w.ex.filter(function(x){return LIBK[x.k];});st.w=w;}}   // 沒練完的課保留三天，跨過午夜也不會不見
+  var lp=ls('gym_pref_'+st.me)||{};st.dirty=lp.dirty||{};
+  ['fav','band','intro','theme'].forEach(function(k){var cloud=d.prefs&&d.prefs[k];
+    if(st.dirty[k]||cloud===undefined){if(lp[k]!==undefined)st.pref[k]=lp[k];}else st.pref[k]=cloud;});
+  if(!Array.isArray(st.pref.fav))st.pref.fav=[];
+  if(!cached){Object.keys(st.dirty).forEach(function(k){pushPref(k);});savePref();
+    if(PHASE>=3&&st.pref.theme)setTheme(st.pref.theme);}
+}
+function savePref(){var o={dirty:st.dirty};Object.keys(st.pref).forEach(function(k){o[k]=st.pref[k];});ls('gym_pref_'+st.me,o);}
+var prefH={};
+function setPref(k,v){st.pref[k]=v;st.dirty[k]=1;savePref();clearTimeout(prefH[k]);prefH[k]=setTimeout(function(){pushPref(k);},900);}
+function pushPref(k){var v=JSON.stringify(st.pref[k]);if(v===undefined){delete st.dirty[k];return;}
+  api({act:'pref',key:k,val:st.pref[k]}).then(function(){if(JSON.stringify(st.pref[k])===v){delete st.dirty[k];savePref();}}).catch(function(){});}   // 沒存到就留著記號，下次開再補傳
+
+// ====== 共用畫面 ======
+var IC={train:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',lib:'<path d="M4 5h16M4 12h16M4 19h10"/>',log:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/>',warm:'<circle cx="12" cy="5" r="2"/><path d="M5 10l7-1 7 1M12 9v5l-4 6M12 14l4 6"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
+function tabsList(){return[['train','訓練'],['lib','動作庫']].concat(PHASE>=2?[['log','紀錄']]:[],PHASE>=3?[['warm','熱身伸展']]:[],[['set','設定']]);}
+function render(){
+  if(!st.data)return;
+  $('nav').innerHTML=tabsList().map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'"'+(st.tab===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1]+'</button>';}).join('');
+  $('foot').innerHTML='';
+  if(st.tab==='lib')drawLib();else if(st.tab==='log')drawLog();else if(st.tab==='warm')drawWarm();else if(st.tab==='set')drawSet();
+  else if(st.ed)drawEdit();else if(st.w&&st.view===st.me)drawWork();else drawHome();
+}
+function keep(fn){var y=window.scrollY;(fn||render)();window.scrollTo(0,y);}
+function head(ic,t,s,r){return '<div class="top"><div class="patch">'+ic+'</div><div><h1>'+t+'</h1><small>'+s+'</small></div>'+(r||'')+'</div>';}
+function foot(h){$('foot').innerHTML='<div class="foot">'+h+'</div>';}
+A.tab=function(v){if(st.tab==='lib'&&v!=='lib')st.mus='';if(v==='train'&&st.tab==='train'&&!st.ed)st.view=st.me;st.tab=v;render();window.scrollTo(0,0);if(v==='log'&&(!st.hist||Date.now()-st.histAt>6e4))loadHist();};
+function ov(h,keepOpen){$('ov').innerHTML='<div class="ov"'+(keepOpen?' data-keep':'')+'>'+h+'</div>';document.body.style.overflow='hidden';}
+A.close=function(){$('ov').innerHTML='';document.body.style.overflow='';st.stack=[];ask.f=null;stopPlay();};
+function ask(title,msg,yes,fn,danger){ov('<div class="box" role="dialog" aria-modal="true"><h2>'+title+'</h2><div class="mu" style="margin-bottom:14px">'+msg+'</div>'+b('askYes',null,yes,'btn'+(danger?' rd':''))+b('close',null,'取消','btn gh')+'</div>');ask.f=fn;}
+A.askYes=function(){var f=ask.f;A.close();f&&f();};
+A.ext=function(v,el){var u=el.getAttribute('href');try{if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank','noopener');};
 
 // ====== 首頁 ======
-function render(){ if(st.w&&st.view===st.me&&!st.adding) return renderWorkout(); renderHome(); }
-function lastText(r,e){var l=st.data[r].last[e.k];if(!l)return '';var s=l.sets[l.sets.length-1];return '上次 '+(hasW(e)&&l.w!==''?l.w+'kg×':'')+s.reps+(e.t==='sec'?'秒':'')+'（'+l.date.slice(5)+'）';}
-function pickerList(){
-  var r=st.me, home=st.place==='home';
-  var list=LIB.filter(function(e){return e.cat===st.cat&&(!home||HOME_EQ[e.eq]);});
-  if(!list.length)return '<div class="muted">這個部位在家版沒有可做的動作，請切到局裡版。</div>';
-  return list.map(function(e){
-    var on=st.sel.indexOf(e.k)>=0||(st.adding&&st.w&&st.w.ex.some(function(x){return x.k===e.k;}));
-    var lt=lastText(r,e);
-    return '<div class="pick'+(on?' on':'')+'" onclick="togglePick(\''+e.k+'\')"><div class="pk">'+(on?'✓':'+')+'</div><div style="flex:1;min-width:0"><div class="pn">'+esc(e.n)+' <span class="eq">'+EQ[e.eq]+'</span></div><div class="ps">'+e.sets+'×'+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+(e.t==='sec'?' 秒':'')+(lt?'・'+esc(lt):'')+'</div></div></div>';
-  }).join('');
-}
-function renderPicker(){
-  var counts={};st.sel.forEach(function(k){var c=LIBK[k].cat;counts[c]=(counts[c]||0)+1;});
-  var h='<div class="seg">'+'<button class="'+(st.place==='gym'?'on':'')+'" onclick="setPlace(\'gym\')">🏢 局裡版</button><button class="'+(st.place==='home'?'on':'')+'" onclick="setPlace(\'home\')">🏠 在家版</button></div>'+
-   '<div class="card"><h3>'+(st.adding?'加動作到這堂':'自由搭配今天的動作')+'</h3><div class="chips">'+
-   CATS.map(function(c){return '<button class="chip'+(st.cat===c[0]?' on':'')+'" onclick="setCat(\''+c[0]+'\')">'+c[1]+(counts[c[0]]?' <b>'+counts[c[0]]+'</b>':'')+'</button>';}).join('')+'</div>'+
-   '<div class="muted" style="margin:8px 0 4px">點選要做的動作，可以跨部位混搭；'+(st.place==='home'?'在家版只列壺鈴和徒手動作。':'局裡版列出全部器材。')+'</div>'+
-   '<div id="plist">'+pickerList()+'</div></div>';
-  if(st.adding) h+='<div class="foot"><button class="btn" onclick="addToWorkout()">加入 '+st.sel.length+' 個動作，回到訓練</button></div>';
-  else h+='<div class="foot"><button class="btn" '+(st.sel.length?'':'disabled ')+'onclick="startWorkout()">'+(st.sel.length?'開始訓練（'+st.sel.length+' 個動作）':'先點選動作')+'</button></div>';
-  return h;
-}
-function renderHome(){
-  var d=st.data, r=st.view, p=d[r], mine=r===st.me;
-  if(st.adding){$('app').innerHTML='<div class="top"><div class="patch">＋</div><div><h1>加動作</h1><small>選好按下方按鈕</small></div></div>'+renderPicker()+'<button class="btn ghost" onclick="st.adding=false;st.sel=[];render()">取消，回到訓練</button>';return;}
-  var kcalPct=Math.min(100,Math.round(p.kcal/p.kcalTarget*100)), proPct=Math.min(100,Math.round(p.protein/p.proteinTarget*100));
-  var labels=['一','二','三','四','五','六','日'];
-  var week=p.week.map(function(x,i){var cls='dot'+(x.done?' done':'')+(x.date===d.today?' today':'');return '<div class="day">'+labels[i]+'<div class="'+cls+'">'+(x.done?'✓':+x.date.slice(8))+'</div></div>';}).join('');
-  var h='<div class="top"><div class="patch">★</div><div><h1>技術教官・戰術體能</h1><small>'+esc(d.today)+'　'+NAME[st.me]+' 已登入</small></div></div>'+
-  '<div class="tabs">'+['owner','family'].map(function(k){return '<button class="tab'+(r===k?' on':'')+'" onclick="setView(\''+k+'\')">'+NAME[k]+(k===st.me?'（我）':'')+'</button>';}).join('')+'</div>'+
-  '<div class="card"><h3>身體數據</h3><div class="row">'+
-   '<div class="stat"><b class="mono">'+HEIGHT[r]+'</b><span>身高 cm</span></div>'+
-   '<div class="stat"><b class="mono">'+(p.weight||'—')+'</b><span>體重 kg</span></div>'+
-   '<div class="stat"><b class="mono">'+(p.fat?p.fat+'%':'—')+'</b><span>體脂</span></div>'+
-   '<div class="stat"><b class="mono">'+p.goal+'</b><span>目標 kg</span></div></div>'+
-   '<div class="row" style="margin-top:8px"><div class="stat" style="text-align:left"><span>今日熱量</span><b class="mono">'+p.kcal+' <small style="font-size:12px;color:var(--mu)">/ '+p.kcalTarget+' 大卡</small></b><div class="bar"><i style="width:'+kcalPct+'%"></i></div></div>'+
-   '<div class="stat" style="text-align:left"><span>今日蛋白質</span><b class="mono">'+p.protein+' <small style="font-size:12px;color:var(--mu)">/ '+p.proteinTarget+' g</small></b><div class="bar"><i style="width:'+proPct+'%;background:var(--ok)"></i></div></div></div>'+
-   '<div class="muted" style="margin-top:8px">熱量、蛋白質接小李子「吃什麼」的紀錄</div></div>'+
-  '<div class="card"><h3>本週訓練　<span class="mono" style="color:var(--tx)">'+p.week.filter(function(x){return x.done;}).length+'</span> 次</h3><div class="week">'+week+'</div></div>';
-  if(mine) h+=renderPicker();
-  h+='<div class="card"><h3>最近訓練</h3>'+(p.recent.length?p.recent.map(function(s){return '<div class="hist"><b>'+esc(s.date.slice(5))+'</b>　'+(s.place==='home'?'🏠':'🏢')+' '+esc(s.plan)+'・'+esc(s.summary)+'</div>';}).join(''):'<div class="muted">還沒有紀錄</div>')+'</div>';
-  if(st.demo)h+='<div class="muted" style="text-align:center">（示範模式：資料不會存）</div>';
+function drawHome(){
+  var d=st.data,r=st.view,p=d[r],mine=r===st.me,lb=['一','二','三','四','五','六','日'],pc=function(a,c){return c?Math.min(100,Math.round(a/c*100)):0;};
+  var h=head('★','技術教官・戰術體能',esc(today())+'　'+esc(pname(st.me))+(st.sync?'・更新中…':''))+
+   '<div class="tabs">'+['owner','family'].map(function(k){return b('view',k,esc(pname(k))+(k===st.me?'（我）':''),r===k?'on':'');}).join('')+'</div>';
+  if(mine){
+    h+='<div class="card"><h3>今天的訓練<span class="r">'+(st.sel.length?'約 '+estMin(st.sel.map(function(k){return{k:k};}))+' 分鐘':'')+'</span></h3>'+placeSeg();
+    if(st.sel.length)h+=st.sel.map(function(k,i){var e=LIBK[k];return '<div class="it">'+'<button class="m" data-a="det" data-v="'+k+'"><span class="n">'+(i+1)+'. '+esc(e.n)+' <span class="tag">'+EQ[e.eq]+'</span></span><span class="s">'+spec(e)+'</span></button>'+b('pick',k,'✕','ic',' aria-label="移除 '+esc(e.n)+'"')+'</div>';}).join('')+
+      '<div style="margin-top:12px">'+b('start',null,'開始訓練（'+st.sel.length+' 個動作）','btn')+'<div class="row" style="margin-top:8px">'+b('tab','lib','＋再加動作','btn gh')+(PHASE>=2?b('selPlan',null,'存成套餐','btn gh'):'')+'</div></div>';
+    else h+='<div class="mu" style="margin-bottom:10px">還沒選動作。到動作庫按「＋」，想練什麼就搭什麼。</div>'+b('tab','lib','去動作庫挑動作','btn');
+    h+='</div>';
+    if(PHASE>=2)h+=plansCard();
+  }
+  h+='<div class="card"><h3>本週訓練<span class="r">'+p.week.filter(function(x){return x.done;}).length+' 天</span></h3><div class="week">'+p.week.map(function(x,i){return '<div class="day">'+lb[i]+'<div class="dot'+(x.done?' done':'')+(x.date===today()?' today':'')+'">'+(x.done?'✓':+x.date.slice(8))+'</div></div>';}).join('')+'</div></div>'+
+  '<div class="card"><h3>身體數據</h3><div class="row">'+[[p.height||'—','身高 cm'],[p.weight||'—','體重 kg'],[p.fat?String(p.fat).replace('%','')+'%':'—','體脂'],[p.goal,'目標 kg']].map(function(x){return '<div class="stat"><b class="mono">'+esc(x[0])+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
+   '<div class="row" style="margin-top:8px"><div class="stat l"><span>今日熱量</span><b class="mono">'+p.kcal+' <small>/ '+p.kcalTarget+'</small></b><div class="bar"><i style="width:'+pc(p.kcal,p.kcalTarget)+'%"></i></div></div><div class="stat l"><span>今日蛋白質</span><b class="mono">'+p.protein+' <small>/ '+p.proteinTarget+' g</small></b><div class="bar"><i class="g" style="width:'+pc(p.protein,p.proteinTarget)+'%"></i></div></div></div></div>'+
+  '<div class="card"><h3>最近訓練'+(PHASE>=2?'<span class="r">'+b('toLog',r,'看全部')+'</span>':'')+'</h3>'+(p.recent.length?p.recent.map(function(s){return '<div style="font-size:14px;padding:5px 0"><b>'+esc(s.date.slice(5))+'</b>　'+(s.place==='home'?'在家':'局裡')+'・'+esc(s.plan)+'<div class="mu">'+esc(s.summary)+'</div></div>';}).join(''):'<div class="mu">還沒有紀錄</div>')+'</div>'+
+  (st.demo?'<div class="mu" style="text-align:center">示範模式：資料不會存</div>':'');
   $('app').innerHTML=h;
 }
-function setView(r){st.view=r;render();window.scrollTo(0,0);}
-function setPlace(p){st.place=p;ls('gym_place_'+st.me,p);if(p==='home')st.sel=st.sel.filter(function(k){return HOME_EQ[LIBK[k].eq];});keepScroll(render);}
-function setCat(c){st.cat=c;keepScroll(render);}
-function togglePick(k){
-  if(st.adding&&st.w&&st.w.ex.some(function(x){return x.k===k;})){toast('這個動作已經在這堂裡了');return;}
-  var i=st.sel.indexOf(k); if(i>=0)st.sel.splice(i,1); else st.sel.push(k); keepScroll(render);
+A.view=function(v){st.view=v;render();};
+A.toLog=function(v){st.lv=v;st.hv='list';A.tab('log');};
+function placeSeg(){return '<div class="seg">'+b('place','gym','🏢 局裡',st.place==='gym'?'on':'')+b('place','home','🏠 在家',st.place==='home'?'on':'')+'</div>';}
+A.place=function(v){st.place=v;ls('gym_place_'+st.me,v);
+  if(v==='home'){var n=st.sel.length;st.sel=st.sel.filter(function(k){return homeOK(LIBK[k]);});if(st.sel.length<n)toast('已拿掉 '+(n-st.sel.length)+' 個在家不能做的動作');}
+  keep();};
+function estMin(items){var s=0;items.forEach(function(x){var e=LIBK[x.k];if(e)s+=(x.s||e.sets)*((e.t==='sec'?Math.min(e.lo,1200):40)*(e.uni?2:1)+(x.r||e.rest));});return Math.max(1,Math.round(s/60));}
+
+// ====== 動作庫 ======
+function mode(){return st.ed&&st.edPick?'plan':st.w?'work':'today';}
+function picked(k){var m=mode();return m==='plan'?st.ed.items.some(function(x){return x.k===k;}):m==='work'?st.w.ex.some(function(x){return x.k===k;}):st.sel.indexOf(k)>=0;}
+function filt(){
+  var q=st.q.toLowerCase().trim().split(/\s+/).filter(String);
+  var a=LIB.filter(function(e){
+    return (st.cat==='all'||e.cat===st.cat)&&(!st.eq||e.eq===st.eq)&&(!st.fav||st.pref.fav.indexOf(e.k)>=0)&&(!st.knee||!e.knee)&&(!st.easy||e.lv===1)&&
+      (!st.mus||e.pri.indexOf(st.mus)>=0||e.sec.indexOf(st.mus)>=0)&&(st.place!=='home'||(homeOK(e)&&(e.eq!=='bd'||st.pref.band||st.eq==='bd')))&&q.every(function(w){return e.find.indexOf(w)>=0;});});
+  if(st.mus)a=a.filter(function(e){return e.pri.indexOf(st.mus)>=0;}).concat(a.filter(function(e){return e.pri.indexOf(st.mus)<0;}));
+  return a;
 }
-function keepScroll(fn){var y=window.scrollY;fn();window.scrollTo(0,y);}
+function rowHtml(e){
+  var on=picked(e.k),l=lastText(st.me,e),fv=st.pref.fav.indexOf(e.k)>=0;
+  return '<div class="it"><button class="m" data-a="det" data-v="'+e.k+'"><span class="n">'+esc(e.n)+' <span class="tag">'+EQ[e.eq]+'</span></span><span class="s">'+e.pri.map(function(m){return MUS[m];}).join('、')+(l?'・'+esc(l):'・'+LV[e.lv])+'</span></button>'+
+   b('fav',e.k,fv?'★':'☆','ic'+(fv?' st':''),' aria-label="收藏 '+esc(e.n)+'" aria-pressed="'+fv+'"')+b('pick',e.k,on?'✓':'＋','add'+(on?' on':''),' aria-label="加入 '+esc(e.n)+'" aria-pressed="'+on+'"')+'</div>';
+}
+function drawLib(){
+  var m=mode(),t=m==='plan'?'挑動作放進套餐':m==='work'?'加動作到這堂':'動作庫';
+  var h=head('☰',t,LIB.length+' 個動作・點名稱看教學'+(m==='today'?'，按＋加入今天':'，按＋加入'))+placeSeg()+
+   '<div class="sr"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋動作、肌群、器材" aria-label="搜尋動作" value="'+esc(st.q)+'">'+b('qx',null,'✕','',' aria-label="清除搜尋"')+'</div>'+
+   '<div class="hs">'+[['all','全部']].concat(CATS).map(function(c){return b('cat',c[0],c[1],'chip'+(st.cat===c[0]?' on':''));}).join('')+'</div>'+
+   '<div class="hs">'+b('ff','fav','★ 收藏','chip s'+(st.fav?' on':''))+b('body',null,st.mus?'肌肉：'+MUS[st.mus]+' ✕':'點肌肉找','chip s'+(st.mus?' on':''))+b('ff','easy','新手','chip s'+(st.easy?' on':''))+b('ff','knee','膝蓋友善','chip s'+(st.knee?' on':''))+
+     Object.keys(EQ).filter(function(k){return st.place!=='home'||k==='kb'||k==='bw'||k==='bd';}).map(function(k){return b('eq',k,EQ[k],'chip s'+(st.eq===k?' on':''));}).join('')+'</div><div id="list"></div>';
+  $('app').innerHTML=h;drawList();
+}
+function drawList(){
+  var a=filt(),h='',c='';
+  if(!$('list'))return;
+  a.forEach(function(e){if(st.cat==='all'&&!st.mus&&e.cat!==c){c=e.cat;h+='<div class="ghd">'+catName(c)+'<span>'+a.filter(function(x){return x.cat===c;}).length+' 個</span></div>';}h+=rowHtml(e);});
+  var act=st.q||st.eq||st.fav||st.knee||st.easy||st.mus;
+  if(!a.length)h='<div class="center" style="padding:40px 10px">'+(st.fav&&!st.pref.fav.length?'還沒有收藏。按動作右邊的 ☆ 就會收進來。':'找不到符合的動作')+'<br><br>'+(act||st.cat!=='all'?b('clr',null,'清除全部篩選','mini'):'')+'</div>';
+  else h='<div class="mu" style="display:flex;justify-content:space-between;align-items:center;min-height:36px"><span>符合 '+a.length+' 個</span>'+(act?b('clr',null,'清除篩選'):'')+'</div>'+h;
+  if(st.place==='home'&&!st.pref.band&&st.eq!=='bd')h+='<div class="mu" style="margin-top:14px">另有 '+LIB.filter(function(e){return e.eq==='bd'&&!e.gym;}).length+' 個彈力帶居家動作。買了彈力帶後，到「設定」打開就會出現。</div>';
+  $('list').innerHTML=h;libFoot();
+}
+function libFoot(){
+  var m=mode();
+  if(m==='plan')foot(b('edBack',null,'完成，回到套餐（'+st.ed.items.length+' 個）','btn'));
+  else if(m==='work')foot(b('tab','train','回到訓練（'+st.w.ex.length+' 個動作）','btn'));
+  else if(st.sel.length)foot(b('tab','train','已選 '+st.sel.length+' 個，去開始','btn'));
+  else $('foot').innerHTML='';
+}
+A.qx=function(){st.q='';$('q').value='';drawList();$('q').focus();};
+A.cat=function(v){st.cat=v;var x=document.querySelector('.hs').scrollLeft;keep();document.querySelector('.hs').scrollLeft=x;};
+function keepF(){var x=document.querySelectorAll('.hs')[1].scrollLeft;keep();document.querySelectorAll('.hs')[1].scrollLeft=x;}
+A.eq=function(v){st.eq=st.eq===v?'':v;keepF();};
+A.ff=function(v){st[v]=!st[v];keepF();};
+A.clr=function(){st.q=st.eq=st.mus='';st.fav=st.knee=st.easy=false;st.cat='all';render();};
+A.body=function(){if(st.mus){st.mus='';keepF();return;}ov('<div class="box" role="dialog" aria-modal="true"><h2>想練哪裡？點肌肉</h2>'+BODY.svg([],[],'tap')+'<div class="minis">'+Object.keys(MUS).map(function(m){return b('mus',m,MUS[m]);}).join('')+'</div><br>'+b('close',null,'關閉','btn gh')+'</div>');};
+A.mus=function(v){st.mus=v;st.cat='all';A.close();render();window.scrollTo(0,0);};
+A.fav=function(k,el){
+  var a=st.pref.fav.slice(),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);setPref('fav',a);
+  if(st.stack.length)drawDet();
+  if(st.tab==='lib')keep(drawList);toast(i>=0?'已取消收藏':'★ 已收藏');
+};
+A.pick=function(k){
+  var m=mode(),e=LIBK[k];
+  if(m==='plan'){var i=st.ed.items.findIndex(function(x){return x.k===k;});if(i>=0)st.ed.items.splice(i,1);else if(st.ed.items.length>=20)return toast('一個套餐最多 20 個動作');else st.ed.items.push({k:k,s:e.sets});}
+  else if(m==='work'){var j=st.w.ex.findIndex(function(x){return x.k===k;});
+    if(j<0){st.w.ex.push(newEx(k));toast('已加入「'+e.n+'」');}
+    else if(st.w.ex[j].sets.some(function(s){return s.done;}))return toast('這個動作已經有做完的組，請回訓練頁移除');
+    else st.w.ex.splice(j,1);
+    saveW();}
+  else{var n=st.sel.indexOf(k);if(n>=0)st.sel.splice(n,1);else st.sel.push(k);}
+  if(st.stack.length)drawDet();
+  if(st.tab==='lib')keep(drawList);else keep();
+};
+
+// ====== 動作教學 ======
+A.det=function(k){if(!LIBK[k])return;st.stack=[k];drawDet();};
+A.detTo=function(k){st.stack.push(k);drawDet();};
+A.detBack=function(){st.stack.pop();if(st.stack.length)drawDet();else A.close();};
+function swaps(e,place){   // 替代動作：先用指定的，在家不夠就補同肌群的居家動作
+  var ok=function(x){return x.k!==e.k&&(place!=='home'||(homeOK(x)&&(x.eq!=='bd'||st.pref.band)));},a=e.alt.map(function(k){return LIBK[k];}).filter(ok);
+  if(a.length<3)LIB.filter(function(x){return ok(x)&&a.indexOf(x)<0&&x.pri[0]===e.pri[0];}).slice(0,3-a.length).forEach(function(x){a.push(x);});
+  return a;}
+function drawDet(){
+  var e=LIBK[st.stack[st.stack.length-1]],on=picked(e.k),fv=st.pref.fav.indexOf(e.k)>=0,s=suggest(st.me,e),old=document.querySelector('.sb'),y=old&&old.getAttribute('data-k')===e.k?old.scrollTop:0;
+  var al=e.alt.map(function(k){return LIBK[k];}),hm=st.place==='home'?swaps(e,'home').filter(function(x){return al.indexOf(x)<0;}):[];
+  var bt=function(x){return b('detTo',x.k,esc(x.n)+' <span class="tag">'+EQ[x.eq]+'</span>'+(homeOK(x)?' 🏠':''));};
+  var h='<div class="box sheet" role="dialog" aria-modal="true" aria-label="'+esc(e.n)+'"><div class="sh"><div><h2>'+esc(e.n)+'</h2><div class="mu">'+esc(e.en)+'</div></div>'+(st.stack.length>1?b('detBack',null,'←','ic',' aria-label="回上一個動作"'):'')+b('close',null,'✕','ic',' aria-label="關閉"')+'</div><div class="sb" data-k="'+e.k+'">'+
+   '<div class="minis" style="margin:0 0 10px">'+[catName(e.cat),EQ[e.eq],LV[e.lv]].concat(e.uni?['左右各做']:[],homeOK(e)?['在家可做']:['局裡器材'],e.knee?['膝蓋負擔較大']:[]).map(function(x){return '<span class="tag">'+x+'</span>';}).join('')+'</div>'+
+   BODY.svg(e.pri,e.sec)+'<div class="lg"><div><i></i><b>主要</b><span>'+e.pri.map(function(m){return MUS[m];}).join('、')+'</span></div>'+(e.sec.length?'<div><i class="b"></i><b>次要</b><span>'+e.sec.map(function(m){return MUS[m];}).join('、')+'</span></div>':'')+'</div>'+
+   '<div class="stp"><b>準備</b><p>'+esc(e.prep)+'</p></div><div class="stp"><b>動作</b><p>'+esc(e.act)+'</p></div><div class="stp"><b>控制</b><p>'+esc(e.ctrl)+'</p></div>'+
+   '<div class="sec">常見錯誤和修正</div>'+e.err.map(function(x){return '<div class="er"><div>✕ '+esc(x[0])+'</div><div>✓ '+esc(x[1])+'</div></div>';}).join('')+
+   '<div class="sec">建議做法</div><div>'+spec(e)+'，組間休息 '+restTxt(e.rest)+'</div><div class="sug">'+esc(s.why)+'</div>'+
+   (PHASE>=2?detProg(e):'')+
+   '<div class="sec">替代動作</div><div class="minis" style="margin:0">'+al.map(bt).join('')+'</div>'+(hm.length?'<div class="mu" style="margin:10px 0 6px">在家可以改做</div><div class="minis" style="margin:0">'+hm.map(bt).join('')+'</div>':'')+
+   '<div class="sec">示範影片</div><a class="mini" data-a="ext" href="'+video(e)+'">▶ 到 YouTube 看「'+esc(e.n)+'」教學</a>'+
+   '<div class="mu" style="margin-top:16px">做的時候關節會刺痛就停下來，換替代動作；一直痛請看醫師。</div></div>'+
+   '<div class="sf">'+b('fav',e.k,fv?'★ 已收藏':'☆ 收藏','btn gh')+b('pick',e.k,on?'✓ 已加入':mode()==='plan'?'＋ 放進套餐':mode()==='work'?'＋ 加到這堂':'＋ 加入今天','btn')+'</div></div>';
+  ov(h);document.querySelector('.sb').scrollTop=y;
+}
 
 // ====== 重量建議 ======
+function lastOf(r,e){var l=st.data&&st.data[r]&&st.data[r].last[e.k];return l&&l.sets&&l.sets.length?l:null;}
+function lastText(r,e){var l=lastOf(r,e);if(!l)return '';var s=l.sets[l.sets.length-1];return '上次 '+(hasW(e)&&s.w!==''&&s.w!=null?s.w+'kg×':'')+s.reps+(e.t==='sec'?'秒':'')+'（'+l.date.slice(5)+'）';}
+function days(d){return Math.round((Date.parse(today())-Date.parse(d))/864e5);}
 function suggest(r,e){
-  var last=st.data[r].last[e.k];
-  if(e.t==='bw'||(e.t==='sec'&&!e.so&&!e.sf)){
-    if(!last)return{w:'',reps:e.lo,why:'第一次：目標 '+e.lo+(e.t==='sec'?' 秒':' 下')};
-    var allTop=last.sets.every(function(s){return +s.reps>=e.hi;});
-    var best=Math.max.apply(null,last.sets.map(function(s){return +s.reps||0;}));
-    return{w:'',reps:allTop?e.hi:Math.min(e.hi,best+(e.t==='sec'?5:1)),why:allTop?'上次每組都到 '+e.hi+'，這次維持並放慢速度，或換進階動作':'上次最多 '+best+'，這次試著再多一點'};
+  var l=lastOf(r,e),u=unit(e);
+  if(!hasW(e)){
+    if(!l)return{w:'',reps:e.lo,why:'第一次：目標 '+e.lo+' '+u};
+    var best=Math.max.apply(null,l.sets.map(function(s){return +s.reps||0;})),all=l.sets.every(function(s){return +s.reps>=e.hi;});
+    return{w:'',reps:all?e.hi:Math.min(e.hi,Math.max(1,best+(e.t==='sec'?(e.hi>200?30:5):1))),why:all?'上次每組都到 '+e.hi+' '+u+' → 維持並放慢速度，或換進階動作':'上次最多 '+best+' '+u+'，這次試著再多一點'};
   }
-  var start=exStart(e,r);
-  if(!last||last.w===''||last.w==null)return{w:start,reps:e.lo,why:'第一次：從 '+start+' kg 開始，先找回動作，太輕太重直接改數字'};
-  var w=+last.w, top=last.sets.every(function(s){return +s.reps>=e.hi;});
-  if(top&&e.inc)return{w:Math.round((w+e.inc)*10)/10,reps:e.lo,why:'上次 '+w+' kg 每組都做到 '+e.hi+' → 加 '+e.inc+' kg'};
-  if(top&&!e.inc)return{w:w,reps:e.hi,why:'維持 '+w+' kg，下放再慢一點（3–4 秒）增加難度'};
-  return{w:w,reps:e.lo,why:'上次 '+w+' kg 還沒全部做到 '+e.hi+' → 維持重量，多做 1 下'};
+  var start=r==='family'?e.sf:e.so;
+  if(!l||l.sets.every(function(s){return s.w===''||s.w==null;}))return{w:start,reps:e.lo,why:'第一次：從 '+start+' kg 開始，先找回動作，太輕太重直接改數字'};
+  var w=Math.max.apply(null,l.sets.map(function(s){return +s.w||0;})),ws=l.sets.filter(function(s){return +s.w===w;});   // 只看最重那幾組，暖身組不列入判斷
+  var top=ws.every(function(s){return +s.reps>=e.hi;}),gap=days(l.date);
+  if(gap>=21&&w>0&&e.inc){var bk=Math.max(e.inc,Math.round(w*.9/e.inc)*e.inc);return{w:Math.round(bk*10)/10,reps:e.lo,why:'隔了 '+gap+' 天 → 先用 '+Math.round(bk*10)/10+' kg 找回感覺，下次再往上'};}
+  if(top&&e.inc)return{w:Math.round((w+e.inc)*10)/10,reps:e.lo,why:'上次 '+w+' kg 都做到 '+e.hi+' '+u+' → 加 '+e.inc+' kg'};
+  if(top)return{w:w,reps:e.hi,why:'維持 '+w+' kg，下放再慢一點（3–4 秒）增加難度'};
+  return{w:w,reps:e.lo,why:'上次 '+w+' kg 還沒全部做到 '+e.hi+' '+u+' → 維持重量，多做 1 '+u};
 }
 
 // ====== 訓練中 ======
-function newEx(k){var e=LIBK[k],s=suggest(st.me,e),sets=[];for(var i=0;i<e.sets;i++)sets.push({w:s.w,reps:s.reps,done:false});return{k:k,sets:sets,why:s.why};}
-function startWorkout(){
-  if(!st.sel.length)return;
-  st.w={date:st.data.today,place:st.place,start:Date.now(),sid:st.me+'-'+Date.now(),ex:st.sel.map(newEx)};
-  st.sel=[];saveW();render();window.scrollTo(0,0);
+function newEx(k,n,r){var e=LIBK[k],s=suggest(st.me,e),a=[];n=n||e.sets;for(var i=0;i<n;i++)a.push({w:s.w,reps:s.reps,done:false});var x={k:k,sets:a,why:s.why};if(r)x.r=r;return x;}
+function begin(items,name){
+  items=items.filter(function(x){return LIBK[x.k];});if(!items.length)return toast('沒有可以做的動作');
+  var go=function(){
+    var pl=st.place==='home'&&items.every(function(x){return homeOK(LIBK[x.k]);})?'home':items.some(function(x){return !homeOK(LIBK[x.k]);})?'gym':st.place;
+    st.w={date:today(),place:pl,start:Date.now(),sid:st.me+'-'+Date.now(),ex:items.map(function(x){return newEx(x.k,x.s,x.r);})};if(name)st.w.plan=name;
+    st.tab='train';st.view=st.me;st.ed=null;saveW();lockOn();render();window.scrollTo(0,0);};
+  if(st.w)return ask('有一堂還沒完成','開始新的一堂，會放棄目前這堂（不會記錄）。','放棄舊的，開始新的',go,true);
+  go();
 }
-function openAdd(){st.adding=true;st.sel=[];st.place=st.w.place;render();window.scrollTo(0,0);}
-function addToWorkout(){st.sel.forEach(function(k){st.w.ex.push(newEx(k));});st.sel=[];st.adding=false;saveW();render();window.scrollTo(0,document.body.scrollHeight);}
-function removeEx(i){var x=st.w.ex[i];if(x.sets.some(function(s){return s.done;})&&!confirm('「'+LIBK[x.k].n+'」已經有做完的組，確定移除？'))return;st.w.ex.splice(i,1);saveW();keepScroll(renderWorkout);}
-function addSet(i){var x=st.w.ex[i],l=x.sets[x.sets.length-1];x.sets.push({w:l?l.w:'',reps:l?l.reps:LIBK[x.k].lo,done:false});saveW();keepScroll(renderWorkout);}
+A.start=function(){var s=st.sel;if(!s.length)return;st.sel=[];begin(s.map(function(k){return{k:k};}));};
 function saveW(){ls('gym_wip2_'+st.me,st.w);}
-function sessionLabel(w){var seen={},out=[];w.ex.forEach(function(x){var c=catName(LIBK[x.k].cat);if(!seen[c]){seen[c]=1;out.push(c);}});return out.join('＋')||'自選';}
-function renderWorkout(){
-  var w=st.w, done=0,total=0;
-  var h='<div class="top"><div class="patch">💪</div><div><h1>'+esc(sessionLabel(w))+'</h1><small>'+(w.place==='home'?'🏠 在家版':'🏢 局裡版')+'・每組做完按 ✓ 會自動計時休息</small></div></div>';
-  if(!w.ex.length)h+='<div class="card muted">這堂還沒有動作，按下面「＋加動作」。</div>';
+function wName(w){if(w.plan)return w.plan;var o=[];w.ex.forEach(function(x){var c=catName(LIBK[x.k].cat);if(o.indexOf(c)<0)o.push(c);});return o.join('＋').slice(0,30)||'自選';}
+function counts(w){var d=0,t=0;w.ex.forEach(function(x){x.sets.forEach(function(s){t++;if(s.done)d++;});});return[d,t];}
+function drawWork(){
+  var w=st.w,c=counts(w);
+  var h=head('▶',esc(wName(w)),(w.place==='home'?'在家':'局裡')+'・開始 '+Math.max(0,Math.round((Date.now()-w.start)/6e4))+' 分鐘・做完一組按 ✓ 自動計時');
+  h+='<div class="bar" style="margin:0 0 12px"><i class="g" style="width:'+(c[1]?c[0]/c[1]*100:0)+'%"></i></div>';
+  if(PHASE>=3&&!c[0]&&!w.warm)h+='<div class="card"><h3>先熱身再上重量</h3><div class="mu" style="margin-bottom:10px">照今天的部位排好了，約 '+Math.round(warmFor(w).reduce(function(s,x){return s+x.s;},0)/60)+' 分鐘。</div><div class="row">'+b('playWarm',null,'帶我熱身','btn')+b('skipWarm',null,'已經熱好了','btn gh')+'</div></div>';
+  if(!w.ex.length)h+='<div class="card mu">這堂還沒有動作，按下面「＋加動作」。</div>';
   w.ex.forEach(function(x,i){
-    var e=LIBK[x.k], unit=e.t==='sec'?'秒':'下';
-    h+='<div class="card ex"><div class="hd"><div class="no mono">'+(i+1)+'</div><div style="flex:1"><div class="nm">'+esc(e.n)+' <span class="eq">'+catName(e.cat)+'・'+EQ[e.eq]+'</span></div><div class="en">'+esc(e.en)+'</div><div class="pr">建議 '+e.sets+' 組 × '+e.lo+(e.hi!==e.lo?'–'+e.hi:'')+' '+unit+'・休息 '+(e.rest>=60?(e.rest/60)+' 分':e.rest+' 秒')+'</div></div><button class="x" onclick="removeEx('+i+')">✕</button></div>'+
-    '<div class="tip">'+esc(e.tip)+'</div><div class="alt">替代：'+esc(e.alt)+'　<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" onclick="openExt(this.href);return false;">▶ 示範影片</a></div>'+
-    '<div class="sug">💡 '+esc(x.why)+'</div>';
-    x.sets.forEach(function(s,j){total++;if(s.done)done++;
-      h+='<div class="set"><span class="sn">第'+(j+1)+'組</span>'+
-      (hasW(e)?'<input type="number" inputmode="decimal" value="'+esc(s.w)+'" onchange="setV('+i+','+j+',\'w\',this.value)"><em>kg</em>':'')+
-      '<input type="number" inputmode="numeric" value="'+esc(s.reps)+'" onchange="setV('+i+','+j+',\'reps\',this.value)"><em>'+unit+'</em>'+
-      '<button class="chk'+(s.done?' on':'')+'" onclick="tick('+i+','+j+')">✓</button></div>';});
-    h+='<button class="mini" onclick="addSet('+i+')">＋多一組</button></div>';
+    var e=LIBK[x.k],dn=x.sets.length&&x.sets.every(function(s){return s.done;}),r=x.r||e.rest,l=lastOf(st.me,e);
+    h+='<div class="card ex'+(dn?' dn':'')+'" id="ex'+i+'"><div class="hd"><div class="no mono">'+(dn?'✓':i+1)+'</div><div style="flex:1;min-width:0"><button class="nm" data-a="det" data-v="'+e.k+'">'+esc(e.n)+'</button> <span class="tag">'+EQ[e.eq]+'</span><div class="pr">'+spec(e)+'・休息 '+restTxt(r)+'</div></div>'+(dn?b('fold',i,x.open?'收合':'展開'):b('exMenu',i,'⋯','ic',' aria-label="'+esc(e.n)+' 更多選項"'))+'</div>';
+    if(dn&&!x.open){h+='<div class="mu" style="margin-top:6px">'+x.sets.map(function(s){return (hasW(e)?num(s.w,500)+'kg×':'')+s.reps;}).join('、')+'</div></div>';return;}
+    h+='<div class="tip">'+esc(e.act)+'</div><div class="mu">'+(l?'上次（'+esc(l.date.slice(5))+'）：'+l.sets.map(function(s){return (hasW(e)&&s.w!==''?s.w+'×':'')+s.reps;}).join('、'):'')+'</div><div class="sug">'+esc(x.why)+'</div>';
+    x.sets.forEach(function(s,j){h+='<div class="set"><span class="sn">第'+(j+1)+'組</span>'+(hasW(e)?'<input type="number" inputmode="decimal" min="0" max="500" step="any" aria-label="第'+(j+1)+'組重量" data-set="'+i+','+j+',w" value="'+esc(s.w)+'"><em>kg</em>':'')+
+      '<input type="number" inputmode="numeric" min="0" max="3600" aria-label="第'+(j+1)+'組'+(e.t==='sec'?'秒數':'次數')+'" data-set="'+i+','+j+',reps" value="'+esc(s.reps)+'"><em>'+unit(e)+'</em>'+b('tick',i+','+j,'✓','chk'+(s.done?' on':''),' aria-label="第'+(j+1)+'組完成" aria-pressed="'+!!s.done+'"')+'</div>';});
+    h+='<div class="minis">'+b('addSet',i,'＋一組')+(x.sets.length>1?b('delSet',i,'－一組'):'')+b('swap',i,'換動作')+'<a class="mini" data-a="ext" href="'+video(e)+'">▶ 影片</a></div></div>';
   });
-  h+='<button class="btn ghost" onclick="openAdd()">＋加動作</button><button class="btn ghost" style="margin-top:8px;border-color:var(--rd);color:var(--rd)" onclick="quitW()">放棄這堂（不記錄）</button>';
-  h+='<div class="foot"><button class="btn" id="fin" onclick="finish()">完成訓練（'+done+'/'+total+' 組）</button></div>';
-  $('app').innerHTML=h;
+  h+=b('tab','lib','＋加動作','btn gh')+b('quit',null,'放棄這堂（不記錄）','btn rd');
+  $('app').innerHTML=h;foot(b('finish',null,'完成訓練（'+c[0]+'/'+c[1]+' 組）','btn',' id="fin"'));
 }
-function setV(i,j,f,v){st.w.ex[i].sets[j][f]=v;saveW();}
-function tick(i,j){
-  var s=st.w.ex[i].sets[j]; s.done=!s.done; saveW();
-  keepScroll(renderWorkout);
-  if(s.done){var e=LIBK[st.w.ex[i].k];startRest(e.rest,e.n+'・第'+(j+1)+'組完成');}
+function setV(i,j,f,v){
+  var x=st.w&&st.w.ex[i];if(!x||!x.sets[j])return;var s=x.sets[j],was=s[f];v=v===''?'':num(v,f==='w'?500:3600);if(f==='reps'&&v!=='')v=Math.round(v);s[f]=v;
+  var put=function(q,val){var el=document.querySelector('[data-set="'+i+','+q+','+f+'"]');if(el&&el.value!==String(val))el.value=val;};put(j,v);
+  if(f==='w'&&v!=='')for(var q=j+1;q<x.sets.length;q++)if(!x.sets[q].done&&String(x.sets[q].w)===String(was)){x.sets[q].w=v;put(q,v);}   // 改了重量，後面還沒做的組跟著改
+  saveW();
 }
-function quitW(){if(!confirm('確定放棄這堂？做過的組數不會記錄。'))return;st.w=null;ls('gym_wip2_'+st.me,null);stopRest();render();window.scrollTo(0,0);}
-function openExt(u){try{if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank');}
+A.tick=function(v){
+  v=v.split(',');var x=st.w.ex[+v[0]],s=x.sets[+v[1]],e=LIBK[x.k];soundOn();
+  ['w','reps'].forEach(function(f){var el=document.querySelector('[data-set="'+v[0]+','+v[1]+','+f+'"]');if(el&&el.value!==String(s[f]))setV(+v[0],+v[1],f,el.value);});
+  if(!s.done&&!(+s.reps>0))return toast('先填'+(e.t==='sec'?'秒數':'次數')+'再打勾');
+  s.done=!s.done;x.open=false;saveW();keep();
+  if(s.done){var c=counts(st.w);if(c[0]===c[1]){stopRest();toast('全部做完了，按「完成訓練」');}else startRest(x.r||e.rest,e.n+' 第'+(+v[1]+1)+'組完成');}
+};
+A.fold=function(i){st.w.ex[i].open=!st.w.ex[i].open;saveW();keep();};
+A.addSet=function(i){var x=st.w.ex[i],l=x.sets[x.sets.length-1];if(x.sets.length>=20)return;x.sets.push({w:l?l.w:'',reps:l?l.reps:LIBK[x.k].lo,done:false});saveW();keep();};
+A.delSet=function(i){var x=st.w.ex[i],l=x.sets[x.sets.length-1];if(l.done)return toast('最後一組已完成，先取消勾選再刪');x.sets.pop();saveW();keep();};
+A.exMenu=function(i){i=+i;var x=st.w.ex[i],e=LIBK[x.k];ov('<div class="box" role="dialog" aria-modal="true"><h2>'+esc(e.n)+'</h2><div class="sw" style="border:0"><span>組間休息</span><div class="stpr">'+b('exRest',i+',-15','－','',' aria-label="減少休息"')+'<span>'+restTxt(x.r||e.rest)+'</span>'+b('exRest',i+',15','＋','',' aria-label="增加休息"')+'</div></div>'+(i>0?b('exUp',i,'往前移','btn gh'):'')+b('swap',i,'換成別的動作','btn gh')+b('rmEx',i,'移除這個動作','btn rd')+b('close',null,'關閉','btn gh')+'</div>');};
+A.exRest=function(v){v=v.split(',');var x=st.w.ex[+v[0]];x.r=Math.max(15,Math.min(600,(x.r||LIBK[x.k].rest)+ +v[1]));saveW();keep();A.exMenu(v[0]);};
+A.exUp=function(i){i=+i;var a=st.w.ex;a.splice(i-1,0,a.splice(i,1)[0]);saveW();A.close();keep();};
+A.rmEx=function(i){var x=st.w.ex[i],n=LIBK[x.k].n,go=function(){st.w.ex.splice(i,1);saveW();keep();};A.close();if(x.sets.some(function(s){return s.done;}))ask('移除「'+esc(n)+'」？','這個動作已經有做完的組，移除後不會記錄。','移除',go,true);else go();};
+A.swap=function(i){var x=st.w.ex[i],e=LIBK[x.k];if(x.sets.some(function(s){return s.done;}))return toast('已經做過這個動作了，請用「＋加動作」');
+  ov('<div class="box" role="dialog" aria-modal="true"><h2>把「'+esc(e.n)+'」換成</h2>'+swaps(e,st.w.place).filter(function(y){return !st.w.ex.some(function(z){return z.k===y.k;});}).map(function(y){return '<button class="hd2" data-a="swapTo" data-v="'+i+','+y.k+'"><span style="flex:1"><b>'+esc(y.n)+'</b> <span class="tag">'+EQ[y.eq]+'</span><br><span class="mu">'+y.pri.map(function(m){return MUS[m];}).join('、')+'</span></span>›</button>';}).join('')+'<br>'+b('close',null,'不換了','btn gh')+'</div>');};
+A.swapTo=function(v){v=v.split(',');st.w.ex[+v[0]]=newEx(v[1]);saveW();A.close();keep();};
+A.quit=function(){ask('放棄這堂？','做過的組數不會記錄。','放棄',function(){st.w=null;saveW0();stopRest();lockOff();render();window.scrollTo(0,0);},true);};
+function saveW0(){ls('gym_wip2_'+st.me,null);}
 
-// ====== 休息計時 ======
-var rt={end:0,h:null};
-function startRest(sec,label){rt.end=Date.now()+sec*1000;$('tx').textContent=label+'，休息中';$('timer').classList.add('on');clearInterval(rt.h);rt.h=setInterval(tickRest,250);tickRest();}
-function addRest(s){rt.end+=s*1000;tickRest();}
-function stopRest(){clearInterval(rt.h);$('timer').classList.remove('on');}
-function tickRest(){var left=Math.max(0,Math.round((rt.end-Date.now())/1000));$('tt').textContent=Math.floor(left/60)+':'+('0'+left%60).slice(-2);
-  if(left<=0){stopRest();try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}beep();toast('⏱ 休息結束，下一組！');}}
-function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(a.currentTime+.4);}catch(e){}}
+// ====== 休息計時、提示音、螢幕常亮 ======
+var rt={end:0,h:null},ac=null,wl=null;
+function startRest(s,l){rt.end=Date.now()+s*1000;rt.l=l;ls('gym_rest',{end:rt.end,l:l});runRest();}
+function runRest(){$('tx').textContent=rt.l+'，休息中';$('timer').classList.add('on');clearInterval(rt.h);rt.h=setInterval(tickRest,250);tickRest();}
+A.rest=function(v){rt.end+=v*1000;ls('gym_rest',{end:rt.end,l:rt.l});tickRest();};
+A.restStop=stopRest;
+function stopRest(){clearInterval(rt.h);rt.h=null;$('timer').classList.remove('on');ls('gym_rest',null);}
+function mmss(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+function tickRest(){var n=Math.max(0,Math.ceil((rt.end-Date.now())/1000));$('tt').textContent=mmss(n);if(n<=0){stopRest();buzz();toast('休息結束，下一組！');}}
+function resumeRest(){var r=ls('gym_rest');if(r&&st.w&&r.end>Date.now()){rt.end=r.end;rt.l=r.l;runRest();}else if(r)ls('gym_rest',null);}
+function soundOn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}   // iPhone 要在按下按鈕時先啟用聲音
+function buzz(){try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}if(ls('gym_mute'))return;soundOn();try{[0,.25,.5].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=d===.5?1175:880;g.gain.value=.25;o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.18);});}catch(e){}}
+function lockOn(){try{if(navigator.wakeLock&&st.w)navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){});}catch(e){}}
+function lockOff(){try{wl&&wl.release();}catch(e){}wl=null;}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){lockOn();if(st.data&&!st.w&&!busy()&&!$('ov').innerHTML&&Date.now()-(st.at||0)>3e5){st.at=Date.now();load();}}});
 
 // ====== 完成 ======
-function finish(){
-  var w=st.w, sets=[];
-  w.ex.forEach(function(x){var e=LIBK[x.k];x.sets.forEach(function(s,j){if(s.done)sets.push({k:x.k,n:e.n,set:j+1,w:hasW(e)?(+s.w||0):'',reps:+s.reps||0,t:e.t});});});
-  if(!sets.length){toast('還沒有勾任何一組');return;}
-  var min=Math.max(1,Math.min(180,Math.round((Date.now()-w.start)/60000)));
+A.finish=function(){
+  var w=st.w,sets=[],c=counts(w);
+  w.ex.forEach(function(x){var e=LIBK[x.k],n=0;x.sets.forEach(function(s){if(s.done)sets.push({k:x.k,n:e.n,set:++n,w:hasW(e)?num(s.w,500):'',reps:Math.round(num(s.reps,3600)),t:e.t});});});
+  if(!sets.length)return toast('還沒有勾任何一組');
   st.pending=sets;
-  var m=document.createElement('div');m.className='modal';m.id='modal';
-  m.innerHTML='<div class="box"><h3 style="margin:0 0 6px;color:var(--kh)">完成訓練</h3><div class="muted">共 '+sets.length+' 組。訓練時間（分鐘，可以改）：</div>'+
-   '<input id="fmin" type="number" inputmode="numeric" value="'+min+'" style="width:100%;margin:8px 0 14px;background:var(--pn2);border:1px solid #4a4f3a;color:var(--tx);border-radius:8px;padding:10px;font:700 18px \'Noto Sans TC\';text-align:center">'+
-   '<div style="font-weight:700;margin-bottom:8px">這次有戴手錶嗎？</div>'+
-   '<button class="btn" onclick="doSave(true)">⌚ 有戴錶（消耗以手錶為準）</button>'+
-   '<button class="btn ghost" onclick="doSave(false)">沒戴錶（用時間估算消耗）</button>'+
-   '<button class="mini" style="width:100%" onclick="closeModal()">還沒練完，返回</button></div>';
-  document.body.appendChild(m);
-}
-function closeModal(){var m=$('modal');if(m)m.parentNode.removeChild(m);}
-function doSave(watch){
-  var w=st.w, sets=st.pending, min=Math.max(1,Math.min(240,Math.round(+$('fmin').value||1)));
-  closeModal();
-  var b=$('fin');b.disabled=true;b.textContent='儲存中…';
-  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:sessionLabel(w),minutes:min,watch:watch,sets:sets}).then(function(res){
-    st.w=null;ls('gym_wip2_'+st.me,null);stopRest();
-    return shareToGroup(res).then(function(sent){
-      if(!sent)return api({act:'notify',sid:res.sid}).catch(function(){});
-    }).then(function(){toast('💪 已完成打卡並回報到群組',3000);window.scrollTo(0,0);return load();});
-  }).catch(function(e){b.disabled=false;b.textContent='完成訓練（重試）';toast('儲存失敗：'+e.message,4000);});
-}
-function shareToGroup(res){
-  if(st.demo||!window.liff)return Promise.resolve(false);
+  ov('<div class="box" role="dialog" aria-modal="true"><h2>完成訓練</h2><div class="mu">共 '+sets.length+' 組'+(c[1]>c[0]?'，還有 '+(c[1]-c[0])+' 組沒勾，不會記錄':'')+'。訓練時間（分鐘，可以改）：</div><input class="in" id="fmin" type="number" inputmode="numeric" min="1" max="240" aria-label="訓練分鐘" style="text-align:center;margin:8px 0 14px" value="'+Math.max(1,Math.min(180,Math.round((Date.now()-w.start)/6e4)))+'"><div style="font-weight:700;margin-bottom:8px">這次有戴手錶嗎？</div>'+
+   b('save','1','⌚ 有戴錶（消耗以手錶為準）','btn')+b('save','0','沒戴錶（用時間估算消耗）','btn gh')+b('close',null,'還沒練完，返回','btn gh')+'</div>');
+};
+A.save=function(v){
+  if(st.saving)return;var w=st.w,sets=st.pending,min=Math.max(1,Math.min(240,Math.round(+$('fmin').value||1))),pr=PHASE>=2?newPR(sets):[];
+  A.close();st.saving=true;var x=$('fin');x.disabled=true;x.textContent='儲存中…';
+  api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:wName(w),minutes:min,watch:v==='1',sets:sets}).then(function(res){
+    st.w=null;saveW0();stopRest();lockOff();st.saving=false;render();window.scrollTo(0,0);
+    var vol=sets.reduce(function(s,y){return s+(y.w?y.w*y.reps:0);},0);
+    ov('<div class="box" role="dialog" aria-modal="true"><h2>完成，已記錄並打卡</h2><div class="row" style="margin:12px 0">'+[[sets.length,'組'],[min,'分鐘'],[Math.round(vol),'總量 kg']].map(function(y){return '<div class="stat"><b class="mono">'+y[0]+'</b><span>'+y[1]+'</span></div>';}).join('')+'</div>'+
+      (pr.length?'<div class="sec">新紀錄</div>'+pr.map(function(y){return '<div style="padding:4px 0">🏅 '+esc(y)+'</div>';}).join('')+'<br>':'')+'<div class="mu" id="shr" style="margin-bottom:12px">正在回報到減重群組…</div>'+(PHASE>=3?b('playStr',sets.map(function(y){return y.k;}).filter(function(k,i,a){return a.indexOf(k)===i;}).join(','),'帶我伸展','btn'):'')+b('close',null,'關閉','btn gh')+'</div>');
+    return share(res).then(function(s){return s||api({act:'notify',sid:res.sid}).then(function(j){return !!j.ok;},function(){return false;});}).then(function(s){var m=s?'✓ 已回報到減重群組':'紀錄已存好，但群組通知沒送出';if($('shr'))$('shr').textContent=m;else toast(m);return load();});
+  }).catch(function(e){st.saving=false;x=$('fin');if(x){x.disabled=false;x.textContent='再試一次儲存';}toast('還沒存進去：'+e.message+'。紀錄留在手機裡，可以再按一次。',6000);});
+};
+function share(res){
+  if(st.demo||!window.liff)return Promise.resolve(st.demo);
   try{var c=liff.getContext();if(!c||(c.type!=='group'&&c.type!=='room'&&c.type!=='utou'))return Promise.resolve(false);}catch(e){return Promise.resolve(false);}
   return liff.sendMessages([res.flex]).then(function(){return true;}).catch(function(){return false;});
 }
+// ====== 我的套餐 ======
+var TPL=[['在家新手全身（膝蓋友善）','home',['boxsq','krdl','krow','kpu','bridge','bug']],['在家核心＋臀','home',['birdog','bug','ksplank','bridge','clam','plank']],['在家 20 分鐘快練','home',['swing','kpu','krow','kbridge','stepjack']],['局裡新手全身','gym',['legpress','mcp','lpd','dbrdl','mcsp','plank']],['推：胸肩三頭','gym',['bp','idbp','dbsp','lat','ropepd']],['拉：背和二頭','gym',['lpd','bbrow','crow','facepull','dbcurl']],['腿和臀','gym',['bsq','rdl','legpress','legcurl','secalf']]];
+function plans(){return (st.data.plans||[]).filter(function(p){return p.items&&p.items.length;});}
+function names(items,n){var a=items.map(function(x){return LIBK[x.k]?LIBK[x.k].n:null;}).filter(Boolean);return a.slice(0,n||3).join('、')+(a.length>(n||3)?'…等 '+a.length+' 個':'');}
+function plansCard(){
+  var p=plans();
+  return '<div class="card"><h3>我的套餐<span class="r">'+b('edNew',null,'＋新增')+'</span></h3>'+(p.length?p.map(function(x){return '<div class="pl"><div class="n">'+esc(x.name)+'</div><div class="mu">'+esc(names(x.items))+'・約 '+estMin(x.items)+' 分鐘</div><div class="minis">'+b('plGo',x.id,'▶ 開始','mini on')+b('plEd',x.id,'編輯')+b('plRm',x.id,'刪除')+'</div></div>';}).join(''):'<div class="mu">把常練的組合存起來，下次一鍵開始。可以自己新增，或從範本複製再改。</div>')+
+   '<div class="minis">'+b('tpl',null,'看範本')+'</div></div>';
+}
+function findPlan(id){return plans().filter(function(x){return x.id===id;})[0];}
+A.plGo=function(id){var p=findPlan(id);if(p)begin(p.items,p.name);};
+A.plRm=function(id){var p=findPlan(id);if(p)ask('刪除「'+esc(p.name)+'」？','只刪套餐，練過的紀錄都還在。','刪除',function(){api({act:'planDel',id:id}).then(function(r){setPlans(r.plans);toast('已刪除');keep();}).catch(function(e){toast('刪除失敗：'+e.message,4000);});},true);};
+function setPlans(p){st.data.plans=p;var c=ls('gym_state2');if(c){c.plans=p;ls('gym_state2',c);}}
+function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function edit(o){st.ed={id:o.id||newId(),name:o.name||'',items:o.items.map(function(x){var y={k:x.k,s:x.s||(LIBK[x.k]?LIBK[x.k].sets:3)};if(x.r)y.r=x.r;return y;}).filter(function(x){return LIBK[x.k];}),isNew:!o.id};st.edPick=false;st.view=st.me;st.tab='train';A.close();render();window.scrollTo(0,0);}
+A.edNew=function(){edit({items:[]});};
+A.plEd=function(id){var p=findPlan(id);if(p)edit(p);};
+A.selPlan=function(){edit({items:st.sel.map(function(k){return{k:k};})});};
+A.tpl=function(){ov('<div class="box" role="dialog" aria-modal="true"><h2>範本</h2><div class="mu">選一個複製成自己的套餐，再改成你要的。</div>'+TPL.map(function(t,i){return '<button class="hd2" data-a="tplUse" data-v="'+i+'"><span style="flex:1"><b>'+t[0]+'</b> <span class="tag">'+(t[1]==='home'?'在家':'局裡')+'</span><br><span class="mu">'+t[2].map(function(k){return LIBK[k].n;}).join('、')+'</span></span>›</button>';}).join('')+'<br>'+b('close',null,'關閉','btn gh')+'</div>');};
+A.tplUse=function(i){var t=TPL[i];edit({name:t[0].slice(0,20),items:t[2].map(function(k){return{k:k};})});};
+function drawEdit(){
+  var d=st.ed;
+  $('app').innerHTML=head('✎',d.isNew?'新增套餐':'編輯套餐','約 '+(d.items.length?estMin(d.items):0)+' 分鐘')+'<div class="card"><h3>名稱</h3><input class="in" id="edn" maxlength="20" placeholder="例如：推日、在家快練" aria-label="套餐名稱" value="'+esc(d.name)+'"></div><div class="card"><h3>動作<span class="r">'+d.items.length+' / 20</span></h3>'+
+   (d.items.length?d.items.map(function(x,i){var e=LIBK[x.k];return '<div class="pl"><div style="display:flex;align-items:center"><div class="n" style="flex:1">'+(i+1)+'. '+esc(e.n)+' <span class="tag">'+EQ[e.eq]+'</span></div>'+(i?b('edUp',i,'↑','ic',' aria-label="'+esc(e.n)+' 往上移"'):'')+b('edRm',i,'✕','ic',' aria-label="移除 '+esc(e.n)+'"')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="stpr">'+b('edS',i+',-1','－','',' aria-label="減一組"')+'<span>'+x.s+' 組</span>'+b('edS',i+',1','＋','',' aria-label="加一組"')+'</div><div class="stpr">'+b('edR',i+',-15','－','',' aria-label="減少休息"')+'<span style="min-width:76px">休 '+restTxt(x.r||e.rest)+'</span>'+b('edR',i+',15','＋','',' aria-label="增加休息"')+'</div></div></div>';}).join(''):'<div class="mu">還沒有動作</div>')+
+   '<div style="margin-top:12px">'+b('edAdd',null,'＋從動作庫加動作','btn gh')+'</div></div>'+b('edX',null,'取消','btn gh');
+  foot(b('edSave',null,'儲存套餐','btn',' id="edsv"'));
+}
+A.edUp=function(i){i=+i;var a=st.ed.items;a.splice(i-1,0,a.splice(i,1)[0]);keep();};
+A.edRm=function(i){st.ed.items.splice(i,1);keep();};
+A.edS=function(v){v=v.split(',');var x=st.ed.items[+v[0]];x.s=Math.max(1,Math.min(10,x.s+ +v[1]));keep();};
+A.edR=function(v){v=v.split(',');var x=st.ed.items[+v[0]];x.r=Math.max(15,Math.min(600,(x.r||LIBK[x.k].rest)+ +v[1]));keep();};
+A.edAdd=function(){st.edPick=true;A.tab('lib');};
+A.edBack=function(){st.edPick=false;A.tab('train');};
+A.edX=function(){var go=function(){st.ed=null;st.edPick=false;render();window.scrollTo(0,0);};if(st.ed.items.length)ask('不儲存就離開？','剛剛的修改會不見。','離開',go,true);else go();};
+A.edSave=function(){
+  var d=st.ed;d.name=$('edn').value.trim();
+  if(!d.name){toast('請先取個名字');$('edn').focus();return;}if(!d.items.length)return toast('至少放一個動作');
+  var x=$('edsv');x.disabled=true;x.textContent='儲存中…';
+  api({act:'planSave',plan:{id:d.id,name:d.name,items:d.items}}).then(function(r){setPlans(r.plans);st.ed=null;st.edPick=false;st.sel=[];render();window.scrollTo(0,0);toast('套餐已存到雲端');}).catch(function(e){x=$('edsv');if(x){x.disabled=false;x.textContent='儲存套餐';}toast('儲存失敗：'+e.message,4000);});
+};
+
+// ====== 歷史與進步曲線 ======
+function loadHist(){return api({act:'history'}).then(function(j){st.hist=j.hist;st.histAt=Date.now();ls('gym_hist2',j.hist);if((st.tab==='log'&&!busy()))keep();}).catch(function(e){if(!st.hist)st.hist=ls('gym_hist2');st.histErr=e.message;if(st.tab==='log')keep();});}
+function sess(r){return st.hist&&st.hist[r]||[];}
+function exHist(r,k){   // 某個動作每天的表現，舊到新
+  var by={};sess(r).forEach(function(s){s.s.forEach(function(x){if(x[0]!==k)return;var d=by[s.date]=by[s.date]||{date:s.date,w:0,reps:0,vol:0,tot:0,rm:0,sets:[]},w=+x[3]||0,n=+x[4]||0;d.w=Math.max(d.w,w);d.reps=Math.max(d.reps,n);d.vol+=w*n;d.tot+=n;if(w&&n<=12)d.rm=Math.max(d.rm,n===1?w:w*(1+n/30));d.sets.push([x[3],n]);});});
+  return Object.keys(by).sort().map(function(d){return by[d];});}
+function mets(e,pts){return e&&!hasW(e)||!pts.some(function(p){return p.w;})?[['reps',e&&e.t==='sec'?'最長秒數':'單組最多',e?unit(e):'下'],['tot','當天合計',e?unit(e):'下']]:e&&e.t==='sec'?[['w','最重','kg'],['reps','最長秒數','秒']]:[['w','最重','kg'],['rm','推估 1RM','kg'],['vol','總量','kg']];}
+function chart(pts,m,sel){   // 單一數列折線圖，點一下看數值
+  var W=340,H=170,L=38,R=16,T=26,B=24,v=pts.map(function(p){return Math.round(p[m[0]]*10)/10;}),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v),pad=(mx-mn)*.25||Math.max(1,mx*.1),lo=Math.max(0,mn-pad),hi=mx+pad;
+  var x=function(i){return pts.length===1?(L+W-R)/2:L+i*(W-R-L)/(pts.length-1);},y=function(a){return T+(hi-a)/(hi-lo)*(H-T-B);},q=sel==null||sel>=pts.length?pts.length-1:sel,h='';
+  [lo,(lo+hi)/2,hi].forEach(function(a){h+='<line class="g" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(a)+'" y2="'+y(a)+'"/><text x="'+(L-6)+'" y="'+(y(a)+4)+'" text-anchor="end">'+(hi-lo<8?Math.round(a*10)/10:Math.round(a))+'</text>';});
+  h+='<line class="x" x1="'+x(q)+'" x2="'+x(q)+'" y1="'+T+'" y2="'+(H-B)+'"/>';
+  if(pts.length>1)h+='<path class="l" d="M'+v.map(function(a,i){return x(i).toFixed(1)+' '+y(a).toFixed(1);}).join('L')+'"/>';
+  v.forEach(function(a,i){if(pts.length<=24||i===q)h+='<circle class="p" cx="'+x(i)+'" cy="'+y(a)+'" r="'+(i===q?6:4)+'"/>';});
+  h+='<text x="'+L+'" y="'+(H-6)+'">'+pts[0].date.slice(5)+'</text>'+(pts.length>1?'<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+pts[pts.length-1].date.slice(5)+'</text>':'');
+  h+='<text class="v" x="'+Math.max(L+46,Math.min(W-R-46,x(q)))+'" y="15" text-anchor="middle">'+pts[q].date.slice(5)+'　'+v[q]+' '+m[2]+'</text>';
+  var bw=(W-L-R)/pts.length;v.forEach(function(a,i){h+='<rect data-a="pt" data-v="'+i+'" x="'+(pts.length===1?L:x(i)-bw/2)+'" y="0" width="'+(pts.length===1?W-L-R:bw)+'" height="'+H+'" fill="transparent"/>';});
+  return '<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+m[1]+'，從 '+v[0]+' 到 '+v[v.length-1]+' '+m[2]+'">'+h+'</svg>';
+}
+A.pt=function(i,el){st.pt=+i;if(st.stack.length)drawDet();else keep();};
+A.pm=function(v){st.pm=v;if(st.stack.length)drawDet();else keep();};
+function progHtml(r,k){
+  var e=LIBK[k],p=exHist(r,k);if(!p.length)return '<div class="mu">還沒有紀錄。練過一次就會出現。</div>';
+  var ms=mets(e,p),m=ms.filter(function(x){return x[0]===st.pm;})[0]||ms[0],best=Math.round(Math.max.apply(null,p.map(function(x){return x[m[0]];}))*10)/10;
+  return '<div class="minis" style="margin:0 0 8px">'+ms.map(function(x){return b('pm',x[0],x[1],'mini'+(x===m?' on':''));}).join('')+'</div>'+chart(p,m,st.pt)+'<div class="mu">最佳 '+best+' '+m[2]+'・練過 '+p.length+' 天'+(p.length===1?'・再練一次就會連成曲線':'')+'</div>';
+}
+function detProg(e){return st.hist&&exHist(st.me,e.k).length?'<div class="sec">我的進步</div>'+progHtml(st.me,e.k):'';}
+function drawLog(){
+  var r=st.lv=st.lv||st.me,h=head('↗','訓練紀錄','全部存在雲端，舊紀錄都在')+'<div class="tabs">'+['owner','family'].map(function(k){return b('lv',k,esc(pname(k)),r===k?'on':'');}).join('')+'</div><div class="seg">'+b('hv','list','每次訓練',st.hv==='list'?'on':'')+b('hv','prog','進步曲線',st.hv==='prog'?'on':'')+'</div>';
+  if(!st.hist)st.hist=ls('gym_hist2');
+  if(!st.hist){$('app').innerHTML=h+'<div class="center">'+(st.histErr?'讀取失敗：'+esc(st.histErr)+'<br><br>'+b('hre',null,'重試'):'讀取中…')+'</div>';return;}
+  var a=sess(r).slice().sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0;});
+  if(!a.length){$('app').innerHTML=h+'<div class="center">'+esc(pname(r))+'還沒有訓練紀錄</div>';return;}
+  if(st.hv==='prog'){
+    var c={},nm={};a.forEach(function(s){var seen={};s.s.forEach(function(x){nm[x[0]]=nm[x[0]]||x[1];if(!seen[x[0]]){seen[x[0]]=1;c[x[0]]=(c[x[0]]||0)+1;}});});
+    var ks=Object.keys(c).sort(function(x,y){return c[y]-c[x];}),k=ks.indexOf(st.pk)>=0?st.pk:ks[0],p=exHist(r,k),e=LIBK[k];
+    h+='<div class="card"><h3>選動作</h3><select class="in" id="pksel" aria-label="選動作">'+ks.map(function(x){return '<option value="'+esc(x)+'"'+(x===k?' selected':'')+'>'+esc(nm[x])+'（'+c[x]+' 次）</option>';}).join('')+'</select></div><div class="card"><h3>'+esc(nm[k])+'</h3>'+progHtml(r,k)+'</div>'+
+     '<div class="card"><h3>每次明細</h3><table><thead><tr><th>日期</th><th>各組</th></tr></thead><tbody>'+p.slice().reverse().slice(0,30).map(function(x){return '<tr><td style="white-space:nowrap">'+esc(x.date.slice(5))+'</td><td>'+x.sets.map(function(s){return (s[0]!==''&&s[0]!=null&&+s[0]?s[0]+'×':'')+s[1];}).join('、')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }else{
+    var from=new Date(Date.now()+288e5-29*864e5).toISOString().slice(0,10),m30=a.filter(function(s){return s.date>=from;}),vol=0,sn=0,mo='';
+    m30.forEach(function(s){s.s.forEach(function(x){sn++;vol+=(+x[3]||0)*(+x[4]||0);});});
+    h+='<div class="card"><h3>近 30 天</h3><div class="row">'+[[m30.length,'次'],[sn,'組'],[vol>=1e4?Math.round(vol/100)/10:Math.round(vol),vol>=1e4?'總量 噸':'總量 kg']].map(function(y){return '<div class="stat"><b class="mono">'+y[0]+'</b><span>'+y[1]+'</span></div>';}).join('')+'</div></div><div class="card">';
+    a.slice(0,st.hn||40).forEach(function(s){
+      if(s.date.slice(0,7)!==mo){mo=s.date.slice(0,7);h+='<div class="ghd" style="margin-top:6px">'+mo.replace('-',' 年 ')+' 月</div>';}
+      var by={},ord=[];s.s.forEach(function(x){if(!by[x[0]]){by[x[0]]=[];ord.push(x[0]);}by[x[0]].push(x);});var op=st.op===r+s.sid;
+      h+='<button class="hd2" data-a="op" data-v="'+esc(r+s.sid)+'" aria-expanded="'+op+'"><span class="d mono">'+(+s.date.slice(8))+'<small>週'+'日一二三四五六'[new Date(s.date+'T00:00:00Z').getUTCDay()]+'</small></span><span style="flex:1;min-width:0"><b>'+esc(s.plan)+'</b><br><span class="mu">'+(s.place==='home'?'在家':'局裡')+'・'+ord.length+' 個動作・'+s.s.length+' 組・'+s.min+' 分鐘</span></span>'+(op?'⌃':'⌄')+'</button>';
+      if(op)h+='<div class="dt">'+ord.map(function(k){return '<div><b>'+esc(by[k][0][1])+'</b>　'+by[k].map(function(x){return (x[3]!==''&&x[3]!=null&&+x[3]?x[3]+'kg×':'')+x[4];}).join('、')+'</div>';}).join('')+'<div class="minis">'+b('again',r+'|'+s.sid,'▶ 照這次再練')+b('toPlan',r+'|'+s.sid,'存成我的套餐')+'</div></div>';
+    });
+    h+=(a.length>(st.hn||40)?'<div class="minis">'+b('more',null,'看更早的紀錄')+'</div>':'')+'</div>';
+  }
+  $('app').innerHTML=h;
+}
+A.lv=function(v){st.lv=v;st.pk='';st.pt=null;render();};A.hv=function(v){st.hv=v;st.pt=null;render();};A.hre=function(){st.histErr='';render();loadHist();};
+A.op=function(v){st.op=st.op===v?null:v;keep();};A.more=function(){st.hn=(st.hn||40)+40;keep();};
+function sessItems(v){var r=v.split('|')[0],id=v.slice(r.length+1),s=sess(r).filter(function(x){return x.sid===id;})[0],n={},o=[];if(!s)return null;s.s.forEach(function(x){if(!LIBK[x[0]])return;if(!n[x[0]]){n[x[0]]=0;o.push(x[0]);}n[x[0]]++;});return{name:s.plan,items:o.map(function(k){return{k:k,s:Math.min(10,n[k])};})};}
+A.again=function(v){var s=sessItems(v);if(s)begin(s.items,s.name);};
+A.toPlan=function(v){var s=sessItems(v);if(s)edit({name:s.name.slice(0,20),items:s.items.slice(0,20)});};
+function newPR(sets){   // 跟歷史比，找出這次破的紀錄
+  var o=[],by={};if(!st.hist)return o;sets.forEach(function(x){(by[x.k]=by[x.k]||[]).push(x);});
+  Object.keys(by).forEach(function(k){var e=LIBK[k],p=exHist(st.me,k);if(!p.length)return;var f=hasW(e)?'w':'reps',old=Math.max.apply(null,p.map(function(x){return x[f];})),now=Math.max.apply(null,by[k].map(function(x){return +x[f]||0;}));if(now>old)o.push(e.n+' '+now+(f==='w'?' kg':' '+unit(e))+'（之前 '+old+'）');});
+  return o;}
+// ====== 熱身與伸展：名稱｜秒數｜適用部位｜做法 ======
+function P(t){return t.split('\n').map(function(l,i){l=l.split('|');return{n:l[0],s:+l[1],z:l[2],h:l[3]};});}
+var WARM=P('原地踏步擺手|60|all|站直抬膝踏步，手臂跟著大幅度擺動，讓身體慢慢熱起來。\n肩膀繞圈|40|chest,back,shoulder,arm,full|手臂伸直，由小圈到大圈，往前 20 秒、往後 20 秒。\n貓牛式|40|back,core,glute,full|四足跪姿，吸氣胸口打開，吐氣背慢慢拱起。膝下墊軟墊。\n胸椎開展|60|chest,back,shoulder|側躺屈膝，上方手臂像翻書一樣往後打開，眼睛跟著手。左右各 30 秒。\n靠牆天使|40|chest,shoulder,arm,back|背貼牆，手臂從 W 沿牆滑成 Y 再回來。\n手撐牆伏地挺身|40|chest,arm,shoulder|雙手推牆，身體一直線，慢慢屈肘再推開。\n臀橋暖身|40|glute,leg,core,full|仰躺屈膝，推高臀部夾緊 1 秒再放下。\n髖部後推|40|glute,leg,back,full|手放髖骨，膝微彎，臀部往後推再站直，找到屈髖的感覺。\n前後擺腿|60|leg,glute|扶牆站，腿放鬆前後擺動，幅度慢慢變大。左右各 30 秒。\n腳踝轉動|40|leg|扶牆，腳尖點地轉圈，左右各 20 秒。\n高椅坐站|40|leg|椅子靠牆，慢慢坐下、站起。膝蓋不舒服就墊高椅面。\n死蟲暖身|40|core|仰躺，對側手腳輪流慢慢伸出，下背貼地。\n手腕繞圈|30|arm,chest,full|雙手交握，手腕左右繞圈。');
+var STRETCH=P('門框胸口伸展|60|chest,shoulder|前臂貼門框、手肘與肩同高，身體往前帶到胸口有拉伸感。左右各 30 秒。\n跪姿背闊伸展|40|back|跪坐後雙手往前延伸趴下，臀部往腳跟方向坐。膝蓋不適就改成站著扶桌面。\n抱手後肩伸展|60|shoulder,back|一手橫過胸前，另一手把它往身體帶。左右各 30 秒。\n三頭過頭伸展|60|arm,shoulder|手肘彎曲放到頭後，另一手輕輕把手肘往內帶。左右各 30 秒。\n前臂伸展|60|arm,back|手臂伸直掌心朝前，另一手把手指往身體方向輕拉。左右各 30 秒。\n脖子側向伸展|40|shoulder,back|頭往一側輕輕倒，另一側肩膀往下沉。左右各 20 秒，不要用力拉。\n趴姿腹部伸展|30|core|趴著用前臂撐起上身，肩膀放鬆，下背不勉強。\n仰躺轉體|60|core,back,glute|仰躺雙膝彎曲往一側倒，肩膀留在地上。左右各 30 秒。\n仰躺 4 字臀部伸展|60|glute,leg,full|腳踝放在另一腳大腿上，把下方腿往胸口抱。左右各 30 秒。\n毛巾腿後伸展|60|leg,glute,full|仰躺，毛巾套住腳掌，把腿往上帶，膝蓋可微彎。左右各 30 秒。\n側躺大腿前側伸展|60|leg|側躺，手抓腳踝往臀部靠近，兩膝併攏。膝蓋會痛就縮小角度。左右各 30 秒。\n弓步髖前側伸展|60|leg,core,glute|前後腳站開，後腳跟離地，骨盆往前推。左右各 30 秒。\n靠牆小腿伸展|60|leg,full|雙手推牆，後腳伸直腳跟踩地。左右各 30 秒。\n放鬆呼吸|60|all|仰躺或坐著，鼻子吸 4 秒、嘴巴慢慢吐 6 秒。');
+function pickMoves(list,cats,max){var a=list.filter(function(x){return x.z!=='all'&&x.z.split(',').some(function(z){return cats.indexOf(z)>=0;});}).slice(0,max),all=list.filter(function(x){return x.z==='all';});return list===WARM?all.concat(a):a.concat(all);}
+function catsOf(ks){var o=[];ks.forEach(function(k){if(LIBK[k]&&o.indexOf(LIBK[k].cat)<0)o.push(LIBK[k].cat);});return o;}
+function warmFor(w){return pickMoves(WARM,catsOf(w.ex.map(function(x){return x.k;})),5);}
+var pl={h:null};
+function play(list,title,done){stopPlay();soundOn();pl={list:list,i:0,title:title,done:done,left:list[0].s,run:true,h:null};lockPlay();drawPlay();pl.h=setInterval(tickPlay,250);pl.t=Date.now();}
+function lockPlay(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){if(!pl.list)l.release();else pl.wl=l;}).catch(function(){});}catch(e){}}
+function stopPlay(){clearInterval(pl.h);try{pl.wl&&pl.wl.release();}catch(e){}pl={h:null};}
+function tickPlay(){if(!pl.list)return;var n=Date.now(),d=(n-pl.t)/1000;pl.t=n;if(!pl.run)return;pl.left-=d;if(pl.left<=0){buzz();A.pNext();}else if($('pt'))$('pt').textContent=mmss(Math.ceil(pl.left));}
+function drawPlay(){var x=pl.list[pl.i],nx=pl.list[pl.i+1];
+  ov('<div class="box play" role="dialog" aria-modal="true" aria-label="'+pl.title+'"><div class="mu">'+pl.title+'　'+(pl.i+1)+' / '+pl.list.length+'</div><div class="n">'+x.n+'</div><div class="t mono" id="pt">'+mmss(Math.ceil(pl.left))+'</div><p>'+x.h+'</p><div class="mu" style="margin-bottom:14px">'+(nx?'下一個：'+nx.n:'最後一個')+'</div><div class="row">'+b('pPrev',null,'上一個','btn gh',pl.i?'':' disabled')+b('pRun',null,pl.run?'暫停':'繼續','btn')+b('pNext',null,nx?'下一個':'完成','btn gh')+'</div><br>'+b('pStop',null,'結束','btn gh')+'</div>',true);}
+A.pNext=function(){if(!pl.list)return;if(pl.i>=pl.list.length-1){var f=pl.done;A.close();f&&f();return;}pl.i++;pl.left=pl.list[pl.i].s;drawPlay();};
+A.pPrev=function(){if(pl.i){pl.i--;pl.left=pl.list[pl.i].s;drawPlay();}};
+A.pRun=function(){pl.run=!pl.run;drawPlay();};
+A.pStop=function(){A.close();};
+A.playWarm=function(){play(warmFor(st.w),'熱身',function(){if(st.w){st.w.warm=1;saveW();render();}toast('熱身完成。第一個動作先用一半重量做 10 下');});};
+A.skipWarm=function(){st.w.warm=1;saveW();keep();};
+A.playStr=function(v){play(pickMoves(STRETCH,catsOf(v.split(',')),5),'伸展',function(){toast('伸展完成，辛苦了');});};
+A.playZone=function(v){var w=st.wt==='str'?STRETCH:WARM;play(pickMoves(w,v==='all'?CATS.map(function(c){return c[0];}):[v],v==='all'?7:6),(w===WARM?'熱身':'伸展')+(v==='all'?'':'・'+catName(v)));};
+A.playOne=function(i){play([(st.wt==='str'?STRETCH:WARM)[i]],st.wt==='str'?'伸展':'熱身');};
+A.wt=function(v){st.wt=v;keep();};
+function drawWarm(){
+  var s=st.wt==='str',l=s?STRETCH:WARM;
+  $('app').innerHTML=head('∿','熱身與伸展',s?'練完做，每個位置停住不彈震，拉到緊但不痛':'練之前做，讓關節和肌肉先準備好')+'<div class="seg">'+b('wt','warm','熱身（練前）',s?'':'on')+b('wt','str','伸展（練後）',s?'on':'')+'</div>'+
+   '<div class="card"><h3>選部位，帶你做一輪</h3><div class="minis" style="margin:0">'+[['all','全身']].concat(CATS.slice(0,7)).map(function(c){return b('playZone',c[0],'▶ '+c[1],'chip s');}).join('')+'</div></div><div class="card"><h3>全部'+(s?'伸展':'熱身')+'動作</h3>'+
+   l.map(function(x,i){return '<div class="pl"><div style="display:flex;align-items:center;gap:8px"><div class="n" style="flex:1">'+x.n+'</div>'+b('playOne',i,'▶ '+x.s+' 秒')+'</div><div style="font-size:14px;color:var(--sf)">'+x.h+'</div></div>';}).join('')+'</div>';
+}
+
+// ====== 設定、主題、新手引導 ======
+function setTheme(v){st.pref.theme=v;ls('gym_theme',v);try{localStorage.setItem('gym_theme',JSON.stringify(v));}catch(e){}applyTheme();}
+function applyTheme(){var v=st.pref.theme||'dark',l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',v==='auto'?(l?'light':'dark'):v);}
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(st.pref.theme==='auto')applyTheme();});}catch(e){}
+A.theme=function(v){setTheme(v);setPref('theme',v);keep();};
+A.band=function(){setPref('band',!st.pref.band);keep();toast(st.pref.band?'在家清單已加入彈力帶動作':'已隱藏在家的彈力帶動作');};
+A.mute=function(){ls('gym_mute',ls('gym_mute')?null:1);keep();if(!ls('gym_mute')){soundOn();buzz();}};
+function sw(a,on,t,s){return '<button class="sw'+(on?' on':'')+'" data-a="'+a+'" role="switch" aria-checked="'+!!on+'"><span>'+t+'<br><span class="mu">'+s+'</span></span><i></i></button>';}
+function drawSet(){
+  $('app').innerHTML=head('⚙','設定',esc(pname(st.me)))+
+   (PHASE>=3?'<div class="card"><h3>外觀</h3><div class="seg" style="margin:0">'+[['dark','深色'],['light','淺色'],['auto','跟手機']].map(function(x){return b('theme',x[0],x[1],(st.pref.theme||'dark')===x[0]?'on':'');}).join('')+'</div></div>':'')+
+   '<div class="card"><h3>訓練</h3>'+sw('band',st.pref.band,'家裡有彈力帶','打開後，在家清單會多出彈力帶動作')+sw('mute',!ls('gym_mute'),'休息結束提示音','手機切靜音時可能聽不到，請看畫面')+'</div>'+
+   (PHASE>=3?'<div class="card"><h3>說明</h3>'+b('intro','0','重看新手引導','btn gh')+'</div>':'')+
+   '<div class="card"><h3>名詞</h3><div style="font-size:14px;line-height:1.8"><b>組、次</b>：3 組 × 8–12 下，就是做 8 到 12 下、休息，重複 3 輪。<br><b>每邊</b>：左右手或左右腳各做這麼多下。<br><b>選重量</b>：做完一組覺得還能再做 2–3 下，就是剛好。<br><b>加重</b>：每組都做到上限次數，下次系統會建議加一點。<br><b>推估 1RM</b>：用重量和次數推算「只能舉一下」的重量，看趨勢用，不用真的去試。</div></div>'+
+   '<div class="card"><h3>安全</h3><div style="font-size:14px;line-height:1.8">槓鈴臥推和深蹲一定先設安全槓。關節刺痛、胸悶、頭暈就停。原本就有傷或慢性病，先問過醫師再加重量。</div></div><div class="mu" style="text-align:center">'+LIB.length+' 個動作・版本 '+VER+'</div>';
+}
+var INTRO=[['想練什麼，自己搭','到「動作庫」按＋，挑 4–6 個動作就夠一堂。上面可以切換局裡或在家，只列出那裡做得到的動作。',''],['先看教學，再上重量','點動作名稱，會看到準備、動作、控制三段，還有常見錯誤。深色是主要出力的肌肉，淺色是幫忙的。',''],['重量怎麼選','第一次照建議重量，太輕太重直接改數字。做完一組覺得還能再做 2–3 下，就是剛好。',''],['做完一組就打勾','按 ✓ 會自動倒數休息。全部做完按「完成訓練」，就會打卡並回報到減重群組。',''],['從範本開始','新手一週練 2–3 天、中間隔一天。不知道怎麼搭，就從範本複製一個來改。','tpl']];
+A.intro=function(i){i=+i;var x=INTRO[i],l=i===INTRO.length-1;st.intro=i;
+  ov('<div class="box" role="dialog" aria-modal="true"><h2>'+x[0]+'</h2>'+(i===1?BODY.svg(['chest','lat'],['fdelt','tri','rhom'],''):'')+'<p style="line-height:1.8;margin:8px 0">'+x[1]+'</p><div class="dots">'+INTRO.map(function(y,j){return '<i class="'+(j===i?'on':'')+'"></i>';}).join('')+'</div>'+(l?b('introEnd','tpl','看範本','btn')+b('introEnd','','自己挑動作','btn gh'):b('intro',i+1,'下一步','btn')+b('introEnd','','跳過','btn gh'))+'</div>',true);};
+A.introEnd=function(v){A.close();if(!st.pref.intro)setPref('intro',true);if(v==='tpl')A.tpl();else keep();};
 
 // ====== 示範資料（?demo=1）======
-function demoApi(b){
-  if(b.act!=='state')return{ok:1,sid:b.sid||'x',flex:{type:'text',text:'demo'}};
-  var t=new Date(),ymd=function(d){return d.toISOString().slice(0,10);},mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
-  var week=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);week.push({date:ymd(d),done:i===0});}
-  var p=function(w,f,g,k,pt){return{weight:w,fat:f,goal:g,kcal:860,kcalTarget:k,protein:52,proteinTarget:pt,week:week,last:{bp:{date:ymd(mon),w:40,sets:[{w:40,reps:8},{w:40,reps:8},{w:40,reps:8}]}},recent:[{date:ymd(mon),place:'gym',plan:'胸＋背',summary:'槓鈴臥推 40kg×8、滑輪下拉 30kg×12…'}]};};
-  return{me:'owner',today:ymd(t),owner:p(73.6,22,70,1850,120),family:p(64.8,'',60,1350,95)};
+var demoD=null;
+function demoApi(q){
+  var ymd=function(n){return new Date(Date.now()+288e5-n*864e5).toISOString().slice(0,10);};
+  if(!demoD){
+    var S=function(n,pl,name,arr){var s=[];arr.forEach(function(a){for(var i=0;i<3;i++)s.push([a[0],LIBK[a[0]].n,i+1,a[1],a[2]]);});return{sid:'demo-'+n,date:ymd(n),place:pl,plan:name,min:42,s:s};};
+    demoD={plans:[{id:'d1',name:'推日',items:[{k:'bp',s:4,r:150},{k:'dbsp',s:3},{k:'lat',s:3}]}],prefs:{fav:['bp','kgsq'],intro:true},hist:{owner:[S(33,'gym','胸＋背',[['bp',32.5,8],['lpd',30,12]]),S(26,'gym','胸＋背',[['bp',35,8],['lpd',32.5,10]]),S(19,'gym','胸',[['bp',37.5,7],['pu','',14]]),S(12,'gym','胸＋背',[['bp',37.5,8],['lpd',35,11]]),S(4,'gym','胸＋背',[['bp',40,8],['lpd',35,12],['plank','',45]])],family:[S(6,'home','全身',[['krow',4,12],['bridge','',15]])]}};}
+  if(q.act==='history')return{ok:1,hist:JSON.parse(JSON.stringify(demoD.hist))};
+  if(q.act==='pref'){demoD.prefs[q.key]=q.val;return{ok:1};}
+  if(q.act==='planSave'){var i=demoD.plans.findIndex(function(p){return p.id===q.plan.id;});if(i>=0)demoD.plans[i]=q.plan;else demoD.plans.push(q.plan);return{ok:1,plans:JSON.parse(JSON.stringify(demoD.plans))};}
+  if(q.act==='planDel'){demoD.plans=demoD.plans.filter(function(p){return p.id!==q.id;});return{ok:1,plans:demoD.plans.slice()};}
+  if(q.act==='save'){demoD.hist.owner.push({sid:q.sid,date:q.date,place:q.place,plan:q.plan,min:q.minutes,s:q.sets.map(function(x){return[x.k,x.n,x.set,x.w,x.reps];})});return{ok:1,sid:q.sid,flex:{}};}
+  if(q.act==='notify')return{ok:1};
+  var off=(new Date(Date.now()+288e5).getUTCDay()+6)%7,mk=function(r,o){var h=demoD.hist[r],wk=[],last={};for(var i=0;i<7;i++){var d=ymd(off-i);wk.push({date:d,done:h.some(function(s){return s.date===d;})});}
+    h.forEach(function(s){var by={};s.s.forEach(function(x){(by[x[0]]=by[x[0]]||[]).push({w:x[3],reps:x[4]});});Object.keys(by).forEach(function(k){last[k]={date:s.date,w:by[k][by[k].length-1].w,sets:by[k]};});});
+    o.week=wk;o.last=last;o.recent=h.slice(-5).reverse().map(function(s){return{date:s.date,place:s.place,plan:s.plan,summary:s.s.filter(function(x){return x[2]===1;}).map(function(x){return x[1]+' '+(x[3]?x[3]+'kg×':'')+x[4];}).join('、')};});return o;};
+  return{me:'owner',today:ymd(0),api:2,plans:JSON.parse(JSON.stringify(demoD.plans)),prefs:demoD.prefs,owner:mk('owner',{name:'使用者 A',height:175,weight:73.6,fat:22,goal:70,kcal:860,kcalTarget:1850,protein:52,proteinTarget:120}),family:mk('family',{name:'使用者 B',height:165,weight:62,fat:'',goal:58,kcal:700,kcalTarget:1350,protein:40,proteinTarget:95})};
 }
 boot();
 </script>
