@@ -138,7 +138,7 @@ var RAW="bp|chest|bb|G|2|槓鈴臥推|Bench Press|3,6,8,120,w,20,15,2.5|chest|fd
 // ====== 設定 ======
 var LIFF_ID='2013131756-MPDJ85SF';
 var API='https://script.google.com/macros/s/AKfycbwRacWUJZ2htkYhAhdsJ87IS1D09cgpgGWtKd2A1a8uuVM115zx496tgaWDjWQLMERO/exec';
-var PHASE=1, VER='2.1';
+var PHASE=2, VER='2.2';
 var CATS=[['chest','胸'],['back','背'],['shoulder','肩'],['arm','手臂'],['core','核心'],['glute','臀'],['leg','腿'],['full','全身']];
 var EQ={bb:'槓鈴',db:'啞鈴',cb:'滑輪',mc:'機械',kb:'壺鈴',bw:'徒手',bd:'彈力帶'}, LV=['','新手','中階','進階'];
 // ====== 動作庫：一行一個動作 ======
@@ -178,10 +178,11 @@ document.addEventListener('input',function(ev){if(ev.target.id==='q'){st.q=ev.ta
 document.addEventListener('change',function(ev){var t=ev.target,s=t.getAttribute&&t.getAttribute('data-set');if(s){s=s.split(',');setV(+s[0],+s[1],s[2],t.value);}if(t.id==='pksel'){st.pk=t.value;st.pt=null;render();}if(t.id==='edn'&&st.ed)st.ed.name=t.value;});
 
 // ====== 連線 ======
-var readyOK,ready=new Promise(function(ok){readyOK=ok;});
+var isReady=false,readyOK,ready=new Promise(function(ok){readyOK=function(){isReady=true;ok();};});
 function api(body){
   if(st.demo)return new Promise(function(ok,no){setTimeout(function(){try{ok(demoApi(body));}catch(e){no(e);}},60);});
-  return ready.then(function(){
+  if(!isReady)initLiff();
+  return Promise.race([ready,new Promise(function(ok,no){setTimeout(function(){if(!isReady)no(new Error('還沒連上 LINE，請確認網路'));},15000);})]).then(function(){
     body.gym=1;body.idToken=st.token;body.st=st.st||'';
     var c=window.AbortController?new AbortController():null,h=setTimeout(function(){c&&c.abort();},40000);
     return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c?c.signal:undefined}).then(function(r){clearTimeout(h);return r.text().then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('伺服器暫時沒有回應');}});},function(){clearTimeout(h);throw new Error('連不上網路，請確認訊號後再試');});
@@ -194,11 +195,17 @@ function boot(){
   if(st.demo){readyOK();return load();}
   var c=ls('gym_state2');
   if(c&&c.me){use(c,true);render();}   // 先畫上次的畫面，資料回來再更新
-  if(!window.liff){fail('LINE 元件載入失敗，請檢查網路');return;}
-  liff.init({liffId:LIFF_ID}).then(function(){
-    if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return;}
-    st.token=liff.getIDToken();readyOK();load();
-  }).catch(function(e){fail('LINE 初始化失敗：'+e.message);});
+  initLiff().then(function(ok){if(ok)load();}).catch(function(e){fail(e.message);});
+}
+var initing=null;
+function initLiff(){
+  if(isReady)return Promise.resolve(true);if(initing)return initing;
+  initing=(window.liff?Promise.resolve():new Promise(function(ok,no){var x=document.createElement('script');x.src='https://static.line-scdn.net/liff/edge/2/sdk.js';x.onload=ok;x.onerror=function(){no(new Error('連不上 LINE，請檢查網路'));};document.head.appendChild(x);}))
+   .then(function(){return liff.init({liffId:LIFF_ID});}).then(function(){
+    initing=null;if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return false;}
+    st.token=liff.getIDToken();readyOK();return true;
+  },function(e){initing=null;throw new Error('LINE 登入失敗：'+(e&&e.message||'請再試一次'));});
+  initing.catch(function(){});return initing;
 }
 function fail(m){st.sync=false;if(st.data){toast(m+'（先顯示上次的資料）',4000);render();}
   else $('app').innerHTML='<div class="center">'+esc(m)+'<br><br>'+b('reload',null,'重試','btn gh')+'</div>';}
@@ -283,7 +290,7 @@ A.place=function(v){st.place=v;ls('gym_place_'+st.me,v);
 function estMin(items){var s=0;items.forEach(function(x){var e=LIBK[x.k];if(e)s+=(x.s||e.sets)*((e.t==='sec'?Math.min(e.lo,1200):40)*(e.uni?2:1)+(x.r||e.rest));});return Math.max(1,Math.round(s/60));}
 
 // ====== 動作庫 ======
-function mode(){return st.ed&&st.edPick?'plan':st.w?'work':'today';}
+function mode(){return st.ed?'plan':st.w?'work':'today';}
 function picked(k){var m=mode();return m==='plan'?st.ed.items.some(function(x){return x.k===k;}):m==='work'?st.w.ex.some(function(x){return x.k===k;}):st.sel.indexOf(k)>=0;}
 function filt(){
   var q=st.q.toLowerCase().trim().split(/\s+/).filter(String);
@@ -440,7 +447,7 @@ A.tick=function(v){
   v=v.split(',');var x=st.w.ex[+v[0]],s=x.sets[+v[1]],e=LIBK[x.k];soundOn();
   ['w','reps'].forEach(function(f){var el=document.querySelector('[data-set="'+v[0]+','+v[1]+','+f+'"]');if(el&&el.value!==String(s[f]))setV(+v[0],+v[1],f,el.value);});
   if(!s.done&&!(+s.reps>0))return toast('先填'+(e.t==='sec'?'秒數':'次數')+'再打勾');
-  s.done=!s.done;x.open=false;saveW();keep();
+  s.done=!s.done;x.open=false;saveW();keep();if(!s.done)stopRest();
   if(s.done){var c=counts(st.w);if(c[0]===c[1]){stopRest();toast('全部做完了，按「完成訓練」');}else startRest(x.r||e.rest,e.n+' 第'+(+v[1]+1)+'組完成');}
 };
 A.fold=function(i){st.w.ex[i].open=!st.w.ex[i].open;saveW();keep();};
@@ -473,12 +480,13 @@ function lockOff(){try{wl&&wl.release();}catch(e){}wl=null;}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){lockOn();if(st.data&&!st.w&&!busy()&&!$('ov').innerHTML&&Date.now()-(st.at||0)>3e5){st.at=Date.now();load();}}});
 
 // ====== 完成 ======
+function finMin(w){var m=Math.max(1,Math.round((Date.now()-w.start)/6e4));return m>180?estMin(w.ex.map(function(x){return{k:x.k,s:x.sets.filter(function(s){return s.done;}).length||1,r:x.r};})):m;}   // 隔很久才按完成，就用組數估時間
 A.finish=function(){
   var w=st.w,sets=[],c=counts(w);
   w.ex.forEach(function(x){var e=LIBK[x.k],n=0;x.sets.forEach(function(s){if(s.done)sets.push({k:x.k,n:e.n,set:++n,w:hasW(e)?num(s.w,500):'',reps:Math.round(num(s.reps,3600)),t:e.t});});});
   if(!sets.length)return toast('還沒有勾任何一組');
   st.pending=sets;
-  ov('<div class="box" role="dialog" aria-modal="true"><h2>完成訓練</h2><div class="mu">共 '+sets.length+' 組'+(c[1]>c[0]?'，還有 '+(c[1]-c[0])+' 組沒勾，不會記錄':'')+'。訓練時間（分鐘，可以改）：</div><input class="in" id="fmin" type="number" inputmode="numeric" min="1" max="240" aria-label="訓練分鐘" style="text-align:center;margin:8px 0 14px" value="'+Math.max(1,Math.min(180,Math.round((Date.now()-w.start)/6e4)))+'"><div style="font-weight:700;margin-bottom:8px">這次有戴手錶嗎？</div>'+
+  ov('<div class="box" role="dialog" aria-modal="true"><h2>完成訓練</h2><div class="mu">共 '+sets.length+' 組'+(c[1]>c[0]?'，還有 '+(c[1]-c[0])+' 組沒勾，不會記錄':'')+'。訓練時間（分鐘，可以改）：</div><input class="in" id="fmin" type="number" inputmode="numeric" min="1" max="240" aria-label="訓練分鐘" style="text-align:center;margin:8px 0 14px" value="'+finMin(w)+'"><div style="font-weight:700;margin-bottom:8px">這次有戴手錶嗎？</div>'+
    b('save','1','⌚ 有戴錶（消耗以手錶為準）','btn')+b('save','0','沒戴錶（用時間估算消耗）','btn gh')+b('close',null,'還沒練完，返回','btn gh')+'</div>');
 };
 A.save=function(v){
@@ -511,7 +519,7 @@ A.plGo=function(id){var p=findPlan(id);if(p)begin(p.items,p.name);};
 A.plRm=function(id){var p=findPlan(id);if(p)ask('刪除「'+esc(p.name)+'」？','只刪套餐，練過的紀錄都還在。','刪除',function(){api({act:'planDel',id:id}).then(function(r){setPlans(r.plans);toast('已刪除');keep();}).catch(function(e){toast('刪除失敗：'+e.message,4000);});},true);};
 function setPlans(p){st.data.plans=p;var c=ls('gym_state2');if(c){c.plans=p;ls('gym_state2',c);}}
 function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function edit(o){st.ed={id:o.id||newId(),name:o.name||'',items:o.items.map(function(x){var y={k:x.k,s:x.s||(LIBK[x.k]?LIBK[x.k].sets:3)};if(x.r)y.r=x.r;return y;}).filter(function(x){return LIBK[x.k];}),isNew:!o.id};st.edPick=false;st.view=st.me;st.tab='train';A.close();render();window.scrollTo(0,0);}
+function edit(o){st.ed={id:o.id||newId(),name:o.name||'',items:o.items.map(function(x){var y={k:x.k,s:x.s||(LIBK[x.k]?LIBK[x.k].sets:3)};if(x.r)y.r=x.r;return y;}).filter(function(x){return LIBK[x.k];}),isNew:!o.id};st.view=st.me;st.tab='train';A.close();render();window.scrollTo(0,0);}
 A.edNew=function(){edit({items:[]});};
 A.plEd=function(id){var p=findPlan(id);if(p)edit(p);};
 A.selPlan=function(){edit({items:st.sel.map(function(k){return{k:k};})});};
@@ -528,14 +536,14 @@ A.edUp=function(i){i=+i;var a=st.ed.items;a.splice(i-1,0,a.splice(i,1)[0]);keep(
 A.edRm=function(i){st.ed.items.splice(i,1);keep();};
 A.edS=function(v){v=v.split(',');var x=st.ed.items[+v[0]];x.s=Math.max(1,Math.min(10,x.s+ +v[1]));keep();};
 A.edR=function(v){v=v.split(',');var x=st.ed.items[+v[0]];x.r=Math.max(15,Math.min(600,(x.r||LIBK[x.k].rest)+ +v[1]));keep();};
-A.edAdd=function(){st.edPick=true;A.tab('lib');};
-A.edBack=function(){st.edPick=false;A.tab('train');};
-A.edX=function(){var go=function(){st.ed=null;st.edPick=false;render();window.scrollTo(0,0);};if(st.ed.items.length)ask('不儲存就離開？','剛剛的修改會不見。','離開',go,true);else go();};
+A.edAdd=function(){A.tab('lib');};
+A.edBack=function(){A.tab('train');};
+A.edX=function(){var go=function(){st.ed=null;render();window.scrollTo(0,0);};if(st.ed.items.length)ask('不儲存就離開？','剛剛的修改會不見。','離開',go,true);else go();};
 A.edSave=function(){
   var d=st.ed;d.name=$('edn').value.trim();
   if(!d.name){toast('請先取個名字');$('edn').focus();return;}if(!d.items.length)return toast('至少放一個動作');
   var x=$('edsv');x.disabled=true;x.textContent='儲存中…';
-  api({act:'planSave',plan:{id:d.id,name:d.name,items:d.items}}).then(function(r){setPlans(r.plans);st.ed=null;st.edPick=false;st.sel=[];render();window.scrollTo(0,0);toast('套餐已存到雲端');}).catch(function(e){x=$('edsv');if(x){x.disabled=false;x.textContent='儲存套餐';}toast('儲存失敗：'+e.message,4000);});
+  api({act:'planSave',plan:{id:d.id,name:d.name,items:d.items}}).then(function(r){setPlans(r.plans);st.ed=null;st.sel=[];render();window.scrollTo(0,0);toast('套餐已存到雲端');}).catch(function(e){x=$('edsv');if(x){x.disabled=false;x.textContent='儲存套餐';}toast('儲存失敗：'+e.message,4000);});
 };
 
 // ====== 歷史與進步曲線 ======
