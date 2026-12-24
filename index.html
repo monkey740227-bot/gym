@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex">
 <title>戰術體能</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%234b5320'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23cdbd8b'%3E★%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="戰術體能">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#15170f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <script>try{var _t=JSON.parse(localStorage.getItem('gym_theme')||'"dark"');document.documentElement.setAttribute('data-theme',_t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):_t);}catch(e){}</script>
@@ -83,7 +90,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color
 <div class="dock"><div id="foot"></div><div class="timer" id="timer"><div class="t mono" id="tt">0:00</div><div class="x" id="tx"></div><button data-a="rest" data-v="30">+30秒</button><button data-a="restStop">跳過</button></div></div>
 <nav class="nav" id="nav"></nav>
 <div id="ov"></div><div class="toast" id="toast" role="status"></div>
-<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>// ====== 肌群圖：自繪 SVG。座標是「離身體中線的距離, 高度」，只畫右半邊再鏡射 ======
 var MUS={chest:'胸大肌',uchest:'上胸',fdelt:'前三角肌',sdelt:'側三角肌',rdelt:'後三角肌',rc:'旋轉肌群',biceps:'二頭肌',tri:'三頭肌',forearm:'前臂',trap:'斜方肌',rhom:'中背（菱形肌）',lat:'背闊肌',erec:'下背（豎脊肌）',serr:'前鋸肌',abs:'腹直肌',obl:'腹斜肌',hipf:'髖屈肌',quad:'股四頭肌',add:'大腿內側',tib:'脛前肌',glute:'臀大肌',gmed:'臀中肌',ham:'腿後肌群',calf:'小腿'};
 var BODY=(function(){
@@ -138,9 +144,12 @@ var RAW="bp|chest|bb|G|2|槓鈴臥推|Bench Press|3,6,8,120,w,20,15,2.5|chest|fd
 // ====== 設定 ======
 var LIFF_ID='2013131756-MPDJ85SF';
 var API='https://script.google.com/macros/s/AKfycbwRacWUJZ2htkYhAhdsJ87IS1D09cgpgGWtKd2A1a8uuVM115zx496tgaWDjWQLMERO/exec';
-var PHASE=3, VER='2.3';
+var PHASE=3, VER='2.4';
 var CATS=[['chest','胸'],['back','背'],['shoulder','肩'],['arm','手臂'],['core','核心'],['glute','臀'],['leg','腿'],['full','全身']];
 var EQ={bb:'槓鈴',db:'啞鈴',cb:'滑輪',mc:'機械',kb:'壺鈴',bw:'徒手',bd:'彈力帶'}, LV=['','新手','中階','進階'];
+// 獨立版：從主畫面打開，不經過 LINE（在 LINE 裡面一律走原本的登入）
+var SOLO=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+var APPM=!/\bLine\//i.test(navigator.userAgent)&&(SOLO||/[?&]app=1/.test(location.search));
 // ====== 動作庫：一行一個動作 ======
 var LIBK={}, LIB=RAW.split('\n').map(function(l){
   var r=l.split('|'),s=r[7].split(','),f=r[3];
@@ -181,20 +190,27 @@ document.addEventListener('change',function(ev){var t=ev.target,s=t.getAttribute
 var isReady=false,readyOK,ready=new Promise(function(ok){readyOK=function(){isReady=true;ok();};});
 function api(body){
   if(st.demo)return new Promise(function(ok,no){setTimeout(function(){try{ok(demoApi(body));}catch(e){no(e);}},60);});
-  if(!isReady)initLiff();
+  if(!isReady&&!APPM)initLiff();
   return Promise.race([ready,new Promise(function(ok,no){setTimeout(function(){if(!isReady)no(new Error('還沒連上 LINE，請確認網路'));},15000);})]).then(function(){
-    body.gym=1;body.idToken=st.token;body.st=st.st||'';
+    if(APPM)body.dt=st.dt||'none';else{body.idToken=st.token;body.st=st.st||'';}
+    return post(body);
+  });
+}
+function post(body){
+    body.gym=1;
     var c=window.AbortController?new AbortController():null,h=setTimeout(function(){c&&c.abort();},40000);
-    return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c?c.signal:undefined}).then(function(r){clearTimeout(h);return r.text().then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('伺服器暫時沒有回應');}});},function(){clearTimeout(h);throw new Error('連不上網路，請確認訊號後再試');});
-  }).then(function(j){
-    if(j.error){if(j.code==='AUTH')relogin();throw new Error(j.error);}
+    return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c?c.signal:undefined}).then(function(r){clearTimeout(h);return r.text().then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('伺服器暫時沒有回應');}});},function(){clearTimeout(h);throw new Error('連不上網路，請確認訊號後再試');}).then(function(j){
+    if(j.error){if(j.code==='AUTH')relogin();if(j.code==='DEV')dropPair(j.error);throw new Error(j.error);}
     return j;});
 }
 function relogin(){try{if(window.liff&&!liff.isInClient()&&!sessionStorage.getItem('gym_re')){sessionStorage.setItem('gym_re','1');liff.logout();liff.login({redirectUri:location.origin+location.pathname});}}catch(e){}}
 function boot(){
+  try{history.scrollRestoration='manual';}catch(e){}
   if(st.demo){readyOK();return load();}
+  if(APPM&&!bootApp())return;   // 還沒配對：停在配對畫面
   var c=ls('gym_state2');
-  if(c&&c.me){use(c,true);render();}   // 先畫上次的畫面，資料回來再更新
+  if(c&&c.me){use(c,true);render();if(st.w){resumeRest();toUndone();}}   // 先畫上次的畫面，資料回來再更新
+  if(APPM){readyOK();load();return;}
   initLiff().then(function(ok){if(ok)load();}).catch(function(e){fail(e.message);});
 }
 var initing=null;
@@ -218,11 +234,12 @@ function load(){
     var keep=JSON.parse(JSON.stringify(d));delete keep.st;ls('gym_state2',keep);
     st.sync=false;use(d,false);
     if(!busy())render();
-    if(st.w&&!rt.h)resumeRest();
+    if(st.w&&!rt.h&&ls('gym_rest'))resumeRest();
     if(PHASE>=3&&!st.pref.intro&&!st.w&&!$('ov').innerHTML)A.intro('0');
     if(PHASE>=2)loadHist();
-  }).catch(function(e){fail('讀取失敗：'+e.message);});
+  }).catch(function(e){if(APPM&&!st.dt)return;fail('讀取失敗：'+e.message);});
 }
+function toUndone(){for(var i=0;i<st.w.ex.length;i++)if(st.w.ex[i].sets.some(function(x){return !x.done;})){var el=$('ex'+i);if(i&&el)el.scrollIntoView();return;}}   // 切回來時直接到還沒做完的動作
 function busy(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT');}
 function use(d,cached){
   st.data=d;st.me=d.me;if(!st.view)st.view=d.me;
@@ -232,6 +249,7 @@ function use(d,cached){
   ['fav','band','intro','theme'].forEach(function(k){var cloud=d.prefs&&d.prefs[k];
     if(st.dirty[k]||cloud===undefined){if(lp[k]!==undefined)st.pref[k]=lp[k];}else st.pref[k]=cloud;});
   if(!Array.isArray(st.pref.fav))st.pref.fav=[];
+  if(!st.drafted){st.drafted=true;var dr=ls('gym_draft_'+st.me);if(dr&&dr.d===today()){if(!st.sel.length)st.sel=(dr.sel||[]).filter(function(k){return LIBK[k];});if(!st.ed&&dr.ed&&dr.ed.items)st.ed=dr.ed;}}   // 切去別的 App 被系統關掉，回來時選到一半的還在
   if(!cached){Object.keys(st.dirty).forEach(function(k){pushPref(k);});savePref();
     if(PHASE>=3&&st.pref.theme)setTheme(st.pref.theme);}
 }
@@ -244,8 +262,10 @@ function pushPref(k){var v=JSON.stringify(st.pref[k]);if(v===undefined){delete s
 // ====== 共用畫面 ======
 var IC={train:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',lib:'<path d="M4 5h16M4 12h16M4 19h10"/>',log:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/>',warm:'<circle cx="12" cy="5" r="2"/><path d="M5 10l7-1 7 1M12 9v5l-4 6M12 14l4 6"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
 function tabsList(){return[['train','訓練'],['lib','動作庫']].concat(PHASE>=2?[['log','紀錄']]:[],PHASE>=3?[['warm','熱身伸展']]:[],[['set','設定']]);}
+function saveDraft(){if(st.drafted)ls('gym_draft_'+st.me,st.sel.length||st.ed?{d:today(),sel:st.sel,ed:st.ed}:null);}
 function render(){
   if(!st.data)return;
+  saveDraft();
   $('nav').innerHTML=tabsList().map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'"'+(st.tab===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1]+'</button>';}).join('');
   $('foot').innerHTML='';
   if(st.tab==='lib')drawLib();else if(st.tab==='log')drawLog();else if(st.tab==='warm')drawWarm();else if(st.tab==='set')drawSet();
@@ -354,7 +374,7 @@ A.pick=function(k){
     saveW();}
   else{var n=st.sel.indexOf(k);if(n>=0)st.sel.splice(n,1);else st.sel.push(k);}
   if(st.stack.length)drawDet();
-  if(st.tab==='lib')keep(drawList);else keep();
+  if(st.tab==='lib'){saveDraft();keep(drawList);}else keep();
 };
 
 // ====== 動作教學 ======
@@ -472,7 +492,7 @@ A.restStop=stopRest;
 function stopRest(){clearInterval(rt.h);rt.h=null;$('timer').classList.remove('on');ls('gym_rest',null);}
 function mmss(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function tickRest(){var n=Math.max(0,Math.ceil((rt.end-Date.now())/1000));$('tt').textContent=mmss(n);if(n<=0){stopRest();buzz();toast('休息結束，下一組！');}}
-function resumeRest(){var r=ls('gym_rest');if(r&&st.w&&r.end>Date.now()){rt.end=r.end;rt.l=r.l;runRest();}else if(r)ls('gym_rest',null);}
+function resumeRest(){var r=ls('gym_rest');if(r&&st.w&&r.end>Date.now()){rt.end=r.end;rt.l=r.l;runRest();}else if(r){ls('gym_rest',null);if(st.w&&Date.now()-r.end<18e5){buzz();toast('休息已經結束，下一組！');}}}
 function soundOn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}   // iPhone 要在按下按鈕時先啟用聲音
 function buzz(){try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}if(ls('gym_mute'))return;soundOn();try{[0,.25,.5].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=d===.5?1175:880;g.gain.value=.25;o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.18);});}catch(e){}}
 function lockOn(){try{if(navigator.wakeLock&&st.w)navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){});}catch(e){}}
@@ -493,7 +513,7 @@ A.save=function(v){
   if(st.saving)return;var w=st.w,sets=st.pending,min=Math.max(1,Math.min(240,Math.round(+$('fmin').value||1))),pr=PHASE>=2?newPR(sets):[];
   A.close();st.saving=true;var x=$('fin');x.disabled=true;x.textContent='儲存中…';
   api({act:'save',sid:w.sid,date:w.date,place:w.place,plan:wName(w),minutes:min,watch:v==='1',sets:sets}).then(function(res){
-    st.w=null;saveW0();stopRest();lockOff();st.saving=false;render();window.scrollTo(0,0);
+    $('toast').style.display='none';st.w=null;saveW0();stopRest();lockOff();st.saving=false;render();window.scrollTo(0,0);
     var vol=sets.reduce(function(s,y){return s+(y.w?y.w*y.reps:0);},0);
     ov('<div class="box" role="dialog" aria-modal="true"><h2>完成，已記錄並打卡</h2><div class="row" style="margin:12px 0">'+[[sets.length,'組'],[min,'分鐘'],[Math.round(vol),'總量 kg']].map(function(y){return '<div class="stat"><b class="mono">'+y[0]+'</b><span>'+y[1]+'</span></div>';}).join('')+'</div>'+
       (pr.length?'<div class="sec">新紀錄</div>'+pr.map(function(y){return '<div style="padding:4px 0">🏅 '+esc(y)+'</div>';}).join('')+'<br>':'')+'<div class="mu" id="shr" style="margin-bottom:12px">正在回報到減重群組…</div>'+(PHASE>=3?b('playStr',sets.map(function(y){return y.k;}).filter(function(k,i,a){return a.indexOf(k)===i;}).join(','),'帶我伸展','btn'):'')+b('close',null,'關閉','btn gh')+'</div>');
@@ -607,6 +627,60 @@ function newPR(sets){   // 跟歷史比，找出這次破的紀錄
   var o=[],by={};if(!st.hist)return o;sets.forEach(function(x){(by[x.k]=by[x.k]||[]).push(x);});
   Object.keys(by).forEach(function(k){var e=LIBK[k],p=exHist(st.me,k);if(!p.length)return;var f=hasW(e)?'w':'reps',old=Math.max.apply(null,p.map(function(x){return x[f];})),now=Math.max.apply(null,by[k].map(function(x){return +x[f]||0;}));if(now>old)o.push(e.n+' '+now+(f==='w'?' kg':' '+unit(e))+'（之前 '+old+'）');});
   return o;}
+// ====== 獨立版：配對、解除、離線快取 ======
+function devName(){var u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android 手機':'電腦';}
+function bootApp(){
+  try{if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data!=='new')return;
+      if(!st.w&&!st.ed&&!st.sel.length&&!$('ov').innerHTML&&!busy()&&Date.now()-bootAt<15e3&&!sessionStorage.getItem('gym_up')){sessionStorage.setItem('gym_up','1');location.reload();}else toast('已下載新版，下次打開就會更新');});
+    navigator.serviceWorker.register('sw.js').catch(function(){});}
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}
+  st.dt=ls('gym_dt');if(st.dt)return true;
+  drawPair();return false;
+}
+var bootAt=Date.now();
+function drawPair(msg){
+  $('nav').innerHTML='';$('foot').innerHTML='';stopRest();
+  var form='<div class="card"><h3>輸入配對碼</h3><input class="in mono" id="pcode" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="8 位數字" aria-label="配對碼" style="text-align:center;font-size:28px;letter-spacing:4px;margin-bottom:12px">'+b('pairGo',null,'配對','btn',' id="pgo"')+'<div class="mu" style="margin-top:12px;line-height:1.8">配對碼在 LINE 裡拿：打開戰術體能 → 設定 → 獨立 App → 拿配對碼。<br>配對一次就好，之後打開直接用。</div></div>';
+  $('app').innerHTML=head('★','戰術體能','獨立版・不用經過 LINE')+(msg?'<div class="card" style="border-color:var(--rd)">'+esc(msg)+'</div>':'')+
+   (SOLO?form:'<div class="card"><h3>先放到主畫面</h3><div style="line-height:2">1. 點瀏覽器的分享按鈕 <span class="tag" style="font-size:15px">⬆︎ 分享</span><br>2. 往下找「加入主畫面」，按「加入」<br>3. 回主畫面打開「戰術體能」，輸入配對碼</div><div class="mu" style="margin-top:8px">分享按鈕看不到的話，先點網址列旁的「⋯」。</div></div><div class="minis" style="justify-content:center">'+b('pairHere',null,'不放主畫面，直接在這裡用')+'</div><div id="phere" hidden>'+form+'</div>');
+}
+A.pairHere=function(v,el){$('phere').hidden=false;el.parentNode.hidden=true;$('pcode').focus();};
+A.pairGo=function(){
+  var c=$('pcode').value.replace(/[０-９]/g,function(x){return String.fromCharCode(x.charCodeAt(0)-65248);}).replace(/\D/g,''),x=$('pgo');
+  if(c.length!==8)return toast('配對碼是 8 位數字');
+  x.disabled=true;x.textContent='配對中…';
+  post({act:'pair',code:c,name:devName()}).then(function(j){
+    ls('gym_dt',j.dt);ls('gym_did',j.id);st.dt=j.dt;
+    if(ls('gym_dt')!==j.dt)toast('這個瀏覽器不能存資料（可能是無痕模式），關掉後要重新配對',6000);
+    $('app').innerHTML='<div class="center">配對成功，載入中…</div>';readyOK();return load();
+  }).catch(function(e){x=$('pgo');if(x){x.disabled=false;x.textContent='配對';}toast(e.message,4500);});
+};
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='pcode')A.pairGo();});
+function dropPair(msg){   // 解除配對：清掉這支手機裡的個人資料，只留還沒存的訓練
+  try{Object.keys(localStorage).forEach(function(k){if(/^gym_/.test(k)&&!/^gym_(wip2_|theme|mute)/.test(k))localStorage.removeItem(k);});}catch(e){}
+  st.dt=null;st.data=null;st.hist=null;st.w=null;st.sel=[];st.ed=null;st.drafted=false;st.view=null;st.pref={fav:[],band:false,intro:false};A.close();st.tab='train';drawPair(msg);
+}
+A.pairNew=function(v,el){
+  el.disabled=true;
+  api({act:'pairNew'}).then(function(j){el.disabled=false;var end=Date.now()+j.sec*1000,t=j.code.slice(0,4)+' '+j.code.slice(4);st.code=j.code;
+    ov('<div class="box" role="dialog" aria-modal="true"><h2>配對碼</h2><div class="mono" id="pcd" style="font-size:44px;text-align:center;color:var(--am);letter-spacing:3px">'+t+'</div><div class="mu" style="text-align:center;margin-bottom:12px"><span id="pct">10:00</span> 內有效，只能用一次。不要傳給別人。</div>'+
+     '<div style="line-height:1.9;margin-bottom:14px"><b>1.</b> 先複製配對碼<br><b>2.</b> 用 Safari 打開，點分享 → 加入主畫面<br><b>3.</b> 從主畫面打開「戰術體能」，貼上配對碼</div>'+b('codeCopy',null,'1. 複製配對碼','btn')+b('soloOpen',null,'2. 用 Safari 打開','btn gh')+b('close',null,'關閉','btn gh')+'</div>',true);
+    clearInterval(st.ph);st.ph=setInterval(function(){var e=$('pct'),n=Math.round((end-Date.now())/1000);if(!e)return clearInterval(st.ph);if(n<=0){clearInterval(st.ph);$('pcd').textContent='已過期';e.textContent='0:00';}else e.textContent=mmss(n);},500);
+  }).catch(function(e){el.disabled=false;toast(e.message,4000);});
+};
+A.codeCopy=function(){
+  var ok=function(){toast('已複製，貼到獨立版就好');},alt=function(){var i=document.createElement('textarea');i.value=st.code;i.style.cssText='position:fixed;opacity:0';document.body.appendChild(i);i.select();var r=false;try{r=document.execCommand('copy');}catch(e){}i.remove();r?ok():toast('複製不了，請記下這 8 個數字');};
+  try{navigator.clipboard.writeText(st.code).then(ok,alt);}catch(e){alt();}
+};
+A.soloOpen=function(){var u=location.origin+location.pathname+'?app=1';try{if(window.liff&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank','noopener');};
+function loadDevs(){if(st.demo)return;api({act:'devices'}).then(function(j){st.devs=j.devices;if($('devs'))$('devs').innerHTML=devHtml();}).catch(function(){});}
+function devHtml(){var me=ls('gym_did'),d=st.devs||[];return d.length?'<div class="mu" style="margin-top:14px">已配對的手機</div>'+d.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)"><div style="flex:1"><b>'+esc(x.name)+'</b>'+(APPM&&x.id===me?' <span class="tag">這支</span>':'')+'<div class="mu">'+esc(x.at.slice(5))+' 配對・最近使用 '+esc(x.used.slice(5))+'</div></div>'+b('devDel',x.id,'解除')+'</div>';}).join(''):'';}
+A.devDel=function(id){
+  var self=APPM&&id===ls('gym_did'),lost=self&&st.w;
+  ask(self?'解除這支手機？':'解除這支手機的配對？',self?'會清掉這支手機裡的資料，下次要重新配對。雲端紀錄不受影響。'+(lost?'<br><b>目前這堂還沒儲存，重新配對後才能存。</b>':''):'那支手機會立刻不能再看到資料。雲端紀錄不受影響。','解除',function(){
+    api({act:'devDel',id:id}).then(function(j){if(self)return dropPair('已解除配對。要再用，請到 LINE 拿新的配對碼。');st.devs=j.devices;if($('devs'))$('devs').innerHTML=devHtml();toast('已解除');}).catch(function(e){if(st.dt||!APPM)toast('解除失敗：'+e.message,4000);});},true);
+};
+function soloCard(){if(st.demo)return '';return '<div class="card"><h3>獨立 App</h3>'+(APPM?'<div class="mu">這是獨立版，不用經過 LINE。練完由小李子回報到減重群組。</div>':'<div class="mu" style="margin-bottom:12px">放在主畫面，練的時候可以隨時切去 LINE 回訊息。</div>'+b('pairNew',null,'拿配對碼，開始設定','btn'))+'<div id="devs">'+devHtml()+'</div></div>';}
 // ====== 熱身與伸展：名稱｜秒數｜適用部位｜做法 ======
 function P(t){return t.split('\n').map(function(l,i){l=l.split('|');return{n:l[0],s:+l[1],z:l[2],h:l[3]};});}
 var WARM=P('原地踏步擺手|60|all|站直抬膝踏步，手臂跟著大幅度擺動，讓身體慢慢熱起來。\n肩膀繞圈|40|chest,back,shoulder,arm,full|手臂伸直，由小圈到大圈，往前 20 秒、往後 20 秒。\n貓牛式|40|back,core,glute,full|四足跪姿，吸氣胸口打開，吐氣背慢慢拱起。膝下墊軟墊。\n胸椎開展|60|chest,back,shoulder|側躺屈膝，上方手臂像翻書一樣往後打開，眼睛跟著手。左右各 30 秒。\n靠牆天使|40|chest,shoulder,arm,back|背貼牆，手臂從 W 沿牆滑成 Y 再回來。\n手撐牆伏地挺身|40|chest,arm,shoulder|雙手推牆，身體一直線，慢慢屈肘再推開。\n臀橋暖身|40|glute,leg,core,full|仰躺屈膝，推高臀部夾緊 1 秒再放下。\n髖部後推|40|glute,leg,back,full|手放髖骨，膝微彎，臀部往後推再站直，找到屈髖的感覺。\n前後擺腿|60|leg,glute|扶牆站，腿放鬆前後擺動，幅度慢慢變大。左右各 30 秒。\n腳踝轉動|40|leg|扶牆，腳尖點地轉圈，左右各 20 秒。\n高椅坐站|40|leg|椅子靠牆，慢慢坐下、站起。膝蓋不舒服就墊高椅面。\n死蟲暖身|40|core|仰躺，對側手腳輪流慢慢伸出，下背貼地。\n手腕繞圈|30|arm,chest,full|雙手交握，手腕左右繞圈。');
@@ -640,7 +714,7 @@ function drawWarm(){
 
 // ====== 設定、主題、新手引導 ======
 function setTheme(v){st.pref.theme=v;ls('gym_theme',v);try{localStorage.setItem('gym_theme',JSON.stringify(v));}catch(e){}applyTheme();}
-function applyTheme(){var v=st.pref.theme||'dark',l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',v==='auto'?(l?'light':'dark'):v);}
+function applyTheme(){var v=st.pref.theme||'dark',l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;v=v==='auto'?(l?'light':'dark'):v;document.documentElement.setAttribute('data-theme',v);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#ece5d1':'#15170f';}
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(st.pref.theme==='auto')applyTheme();});}catch(e){}
 A.theme=function(v){setTheme(v);setPref('theme',v);keep();};
 A.band=function(){setPref('band',!st.pref.band);keep();toast(st.pref.band?'在家清單已加入彈力帶動作':'已隱藏在家的彈力帶動作');};
@@ -650,11 +724,13 @@ function drawSet(){
   $('app').innerHTML=head('⚙','設定',esc(pname(st.me)))+
    (PHASE>=3?'<div class="card"><h3>外觀</h3><div class="seg" style="margin:0">'+[['dark','深色'],['light','淺色'],['auto','跟手機']].map(function(x){return b('theme',x[0],x[1],(st.pref.theme||'dark')===x[0]?'on':'');}).join('')+'</div></div>':'')+
    '<div class="card"><h3>訓練</h3>'+sw('band',st.pref.band,'家裡有彈力帶','打開後，在家清單會多出彈力帶動作')+sw('mute',!ls('gym_mute'),'休息結束提示音','手機切靜音時可能聽不到，請看畫面')+'</div>'+
+   soloCard()+
    (PHASE>=3?'<div class="card"><h3>說明</h3>'+b('intro','0','重看新手引導','btn gh')+'</div>':'')+
    '<div class="card"><h3>名詞</h3><div style="font-size:14px;line-height:1.8"><b>組、次</b>：3 組 × 8–12 下，就是做 8 到 12 下、休息，重複 3 輪。<br><b>每邊</b>：左右手或左右腳各做這麼多下。<br><b>選重量</b>：做完一組覺得還能再做 2–3 下，就是剛好。<br><b>加重</b>：每組都做到上限次數，下次系統會建議加一點。<br><b>推估 1RM</b>：用重量和次數推算「只能舉一下」的重量，看趨勢用，不用真的去試。</div></div>'+
    '<div class="card"><h3>安全</h3><div style="font-size:14px;line-height:1.8">槓鈴臥推和深蹲一定先設安全槓。關節刺痛、胸悶、頭暈就停。原本就有傷或慢性病，先問過醫師再加重量。</div></div><div class="mu" style="text-align:center">'+LIB.length+' 個動作・版本 '+VER+'</div>';
+  if(Date.now()-(st.devAt||0)>5e3){st.devAt=Date.now();loadDevs();}
 }
-var INTRO=[['想練什麼，自己搭','到「動作庫」按＋，挑 4–6 個動作就夠一堂。上面可以切換局裡或在家，只列出那裡做得到的動作。',''],['先看教學，再上重量','點動作名稱，會看到準備、動作、控制三段，還有常見錯誤。深色是主要出力的肌肉，淺色是幫忙的。',''],['重量怎麼選','第一次照建議重量，太輕太重直接改數字。做完一組覺得還能再做 2–3 下，就是剛好。',''],['做完一組就打勾','按 ✓ 會自動倒數休息。全部做完按「完成訓練」，就會打卡並回報到減重群組。',''],['從範本開始','新手一週練 2–3 天、中間隔一天。不知道怎麼搭，就從範本複製一個來改。','tpl']];
+var INTRO=[['想練什麼，自己搭','到「動作庫」按＋，挑 4–6 個動作就夠一堂。上面可以切換局裡或在家，只列出那裡做得到的動作。',''],['先看教學，再上重量','點動作名稱，會看到準備、動作、控制三段，還有常見錯誤。深色是主要出力的肌肉，淺色是幫忙的。',''],['重量怎麼選','第一次照建議重量，太輕太重直接改數字。做完一組覺得還能再做 2–3 下，就是剛好。',''],['做完一組就打勾','按 ✓ 會自動倒數休息。全部做完按「完成訓練」，就會打卡並回報到減重群組。中途要回訊息就直接切走，做過的都會留著。',''],['從範本開始','新手一週練 2–3 天、中間隔一天。不知道怎麼搭，就從範本複製一個來改。','tpl']];
 A.intro=function(i){i=+i;var x=INTRO[i],l=i===INTRO.length-1;st.intro=i;
   ov('<div class="box" role="dialog" aria-modal="true"><h2>'+x[0]+'</h2>'+(i===1?BODY.svg(['chest','lat'],['fdelt','tri','rhom'],''):'')+'<p style="line-height:1.8;margin:8px 0">'+x[1]+'</p><div class="dots">'+INTRO.map(function(y,j){return '<i class="'+(j===i?'on':'')+'"></i>';}).join('')+'</div>'+(l?b('introEnd','tpl','看範本','btn')+b('introEnd','','自己挑動作','btn gh'):b('intro',i+1,'下一步','btn')+b('introEnd','','跳過','btn gh'))+'</div>',true);};
 A.introEnd=function(v){A.close();if(!st.pref.intro)setPref('intro',true);if(v==='tpl')A.tpl();else keep();};
